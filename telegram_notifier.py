@@ -161,11 +161,11 @@ def fmt_fill(pos, fill) -> str:
         lines.append(f"Still open: {pos.units_left / 100_000:.2f} lots, stop now {_px(p, pos.sl)}")
         return "\n".join(lines)
     lines = [f"{emo} <b>{name}</b> - {p} {side} at {_px(p, fill.price)}",
-             f"This exit: {pips:+.1f} pips = ${fill.pnl:+,.2f}"]
+             f"This exit: {pips:+.1f} pips = ₹{fill.pnl * config.INR_PER_USD:+,.0f} (${fill.pnl:+,.2f})"]
     if fill.reason == "TP1":
         lines.append(f"Stop moved to break-even ({_px(p, pos.entry_mid)}). Remaining {pos.units_left / 100_000:.2f} lots run to Target 2 / trail.")
     if pos.status == "CLOSED":
-        lines.append(f"<b>Trade closed</b> | total ${pos.realized():+,.2f} ({pos.result_r():+.2f}R)")
+        lines.append(f"<b>Trade closed</b> | total ₹{pos.realized() * config.INR_PER_USD:+,.0f} (${pos.realized():+,.2f}) = {pos.result_r():+.2f}R")
     else:
         lines.append(f"Still open: {pos.units_left / 100_000:.2f} lots, stop now {_px(p, pos.sl)}")
     return "\n".join(lines)

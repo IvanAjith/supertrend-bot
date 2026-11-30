@@ -79,40 +79,40 @@ Still open: 0.01 lots, stop now 1.09060
 
 ```
 🏁 Target 2 hit - trade complete - EURUSD LONG at 1.09468
-This exit: +39.9 pips = $+3.99
-Trade closed | total $+3.99 (+2.24R)
+This exit: +39.9 pips = ₹+351 ($+3.99)
+Trade closed | total ₹+351 ($+3.99) = +2.24R
 ```
 
 ## TRAILING STOP hit (profit locked)
 
 ```
 📈 Trailing stop hit - profit locked - EURUSD LONG at 1.09192
-This exit: +12.4 pips = $+1.24
-Trade closed | total $+1.24 (+0.70R)
+This exit: +12.4 pips = ₹+109 ($+1.24)
+Trade closed | total ₹+109 ($+1.24) = +0.70R
 ```
 
 ## BACK AT BREAK-EVEN (after Target 1)
 
 ```
 🔒 Back at break-even - GBPUSD LONG at 1.30651
-This exit: -1.8 pips = $-0.18
-Trade closed | total $-0.18 (-0.08R)
+This exit: -1.8 pips = ₹-16 ($-0.18)
+Trade closed | total ₹-16 ($-0.18) = -0.08R
 ```
 
 ## STOPLOSS hit
 
 ```
 🛑 Stoploss hit - GBPUSD SHORT at 1.30879
-This exit: -22.8 pips = $-2.28
-Trade closed | total $-2.28 (-1.01R)
+This exit: -22.8 pips = ₹-201 ($-2.28)
+Trade closed | total ₹-201 ($-2.28) = -1.01R
 ```
 
 ## FRIDAY 20:00 UTC close (nothing is held over the weekend)
 
 ```
 🌙 Friday close - flat before the weekend - EURUSD LONG at 1.09165
-This exit: +9.7 pips = $+0.97
-Trade closed | total $+0.97 (+0.54R)
+This exit: +9.7 pips = ₹+85 ($+0.97)
+Trade closed | total ₹+85 ($+0.97) = +0.54R
 ```
 
 ## /trades - open trades

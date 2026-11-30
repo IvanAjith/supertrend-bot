@@ -1,0 +1,32 @@
+{
+ "account": {
+  "breakers": 0,
+  "closed": [],
+  "day_key": "2026-11-30",
+  "day_start": 300.0,
+  "equity": 300.0,
+  "last_close": {},
+  "loss_streak": 0,
+  "open": [],
+  "paused_until": "",
+  "peak": 300.0,
+  "start_equity": 300.0,
+  "week_key": "2026-W49",
+  "week_start": 300.0
+ },
+ "acted": {},
+ "cmd_offset": 0,
+ "day": {
+  "date": "2026-11-30",
+  "signals": 0,
+  "skipped": {}
+ },
+ "h1_hour": "2026-11-30 12",
+ "heads_up": {},
+ "online_day": "2026-11-30",
+ "rates": {
+  "EURUSD": 1.09068,
+  "GBPUSD": 1.30644
+ },
+ "uid": 0
+}

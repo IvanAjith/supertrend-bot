@@ -94,7 +94,9 @@ def fmt_entry(pos, now: pd.Timestamp, why: list) -> str:
             f"R:R to T2 = 1:{pos.params['tp2_r']:g}\n"
             f"📊 Score: {pos.score:.0f}/100 | strategy: {pos.strat.replace('_', ' ')}\n\n"
             f"💡 Why: {'; '.join(why)}\n\n"
-            f"<i>Score = how many conditions line up, not a win probability.</i>")
+            f"<i>Score = how many conditions line up, not a win probability.</i>"
+            + ("" if config.VALIDATED else "\n\n🧪 <b>EXPERIMENTAL</b> - this strategy has not passed the out-of-sample test (about break-even in the backtest). "
+               "Paper trading / forward test only: do not risk real money on it yet."))
 
 
 def fmt_watch(pair, side, score, strat, why) -> str:

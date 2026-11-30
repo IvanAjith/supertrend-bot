@@ -34,15 +34,19 @@ def _read(path):
     return {}
 
 
+def _hb(path: str) -> str:
+    return os.path.join(os.path.dirname(path) or ".", "heartbeat.json")
+
+
 def load_state(path: str) -> dict:
-    return {**_read(path), **_read(path.replace("state.json", "heartbeat.json"))}
+    return {**_read(path), **_read(_hb(path))}
 
 
 def save_state(path: str, st: dict, dirty: bool = True):
     os.makedirs(os.path.dirname(path) or ".", exist_ok=True)
     hb = {k: st[k] for k in HEARTBEAT_KEYS if k in st}
     main = {k: v for k, v in st.items() if k not in HEARTBEAT_KEYS}
-    for p, obj, do in ((path, main, dirty), (path.replace("state.json", "heartbeat.json"), hb, True)):
+    for p, obj, do in ((path, main, dirty), (_hb(path), hb, True)):
         if do:
             tmp = p + ".tmp"
             with open(tmp, "w") as fh:

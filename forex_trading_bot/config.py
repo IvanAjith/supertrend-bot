@@ -27,6 +27,13 @@ PAIRS = {
 }
 SLIPPAGE_PIPS = 0.3          # extra adverse slip on entries and on stop-outs
 
+# What the live bot actually watches and trades (the table above also holds conversion pairs and research pairs).
+TRADE_PAIRS = ["EURUSD", "GBPUSD"]
+
+# Honesty flag. While False, every entry alert carries an EXPERIMENTAL line: the strategy has NOT passed the out-of-sample test
+# (see BACKTEST_FINDINGS.md), so the paper results are a forward test, not a promise. Set True only after a strategy passes.
+VALIDATED = False
+
 # ---------------------------------------------------------------------------
 # ACCOUNT AND RISK (the part that "minimises the loss")
 # ---------------------------------------------------------------------------
@@ -67,7 +74,7 @@ ONE_TRADE_PER_PAIR = True
 COOLDOWN_BARS_AFTER_CLOSE = 4  # H1 bars to wait on a pair after a trade closed
 
 # Strategy modules available (see strategies.py) and which ones the live bot runs.
-ACTIVE_STRATEGIES = ["trend_pullback", "breakout", "london_breakout"]
+ACTIVE_STRATEGIES = ["london_breakout"]   # least-bad in the backtest (about break-even at realistic costs); the live paper results are its forward test
 
 # Exit plan per strategy. R = the initial stop distance.
 #   sl_atr:  stop = sl_atr x ATR(14) on H1      tp1_r / tp1_frac: first target and the share closed there

@@ -58,7 +58,7 @@ def main(argv=None):
     ap.add_argument("--state", default=os.path.join(config.STATE_DIR, "state.json"))
     a = ap.parse_args(argv)
     prov = datamod.get_provider("mock" if a.mock else a.provider)
-    pairs = [x.strip().upper() for x in a.pairs.split(",") if x.strip()] or list(config.PAIRS)
+    pairs = [x.strip().upper() for x in a.pairs.split(",") if x.strip()] or list(config.TRADE_PAIRS)
     if a.replay:
         replay(prov, a.replay, pairs)
     elif a.once:

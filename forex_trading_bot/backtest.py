@@ -331,7 +331,7 @@ def main(argv=None):
     ap.add_argument("--out", default=config.BACKTEST_DIR)
     ap.add_argument("--download-only", action="store_true")
     a = ap.parse_args(argv)
-    pairs = [x.strip().upper() for x in a.pairs.split(",") if x.strip()] or list(config.PAIRS)
+    pairs = [x.strip().upper() for x in a.pairs.split(",") if x.strip()] or list(config.TRADE_PAIRS)
     prov = datamod.get_provider(a.provider)
     print("Loading data...")
     h1s = load_all(prov, pairs, a.days, refresh=a.refresh)

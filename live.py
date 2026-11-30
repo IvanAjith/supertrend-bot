@@ -92,6 +92,8 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
     pairs = pairs or list(config.PAIRS)
     st = load_state(state_path)
     acct = Account.from_dict(st["account"]) if "account" in st else Account()
+    if not acct.open and not acct.closed and abs(acct.start_equity - config.START_EQUITY) > 1e-6:
+        acct = Account()                       # capital setting changed before any trade existed: start the paper account from the new capital
     st.setdefault("acted", {}); st.setdefault("seen", {}); st.setdefault("heads_up", {}); st.setdefault("uid", 0)
     st.setdefault("cmd_offset", 0)
     today = now.strftime("%Y-%m-%d")

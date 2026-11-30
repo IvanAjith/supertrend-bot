@@ -91,7 +91,10 @@ def money_block(pos) -> dict:
     pipv = pos.units * config.PAIRS[p]["pip"] * pos.q2usd                       # USD per pip for the whole position
     pips = lambda x: abs(x - pos.entry_mid) / config.PAIRS[p]["pip"]
     notional = pos.units * unit_usd(p, pos.entry_mid)
-    return {"pipv": pipv, "notional": notional, "margin": notional / config.MARGIN_LEVERAGE,
+    per_unit = pipv / pos.units if pos.units else 0.0
+    t1_part = per_unit * pips(pos.tp1) * pos.tp1_units if pos.tp1_units > 0 else 0.0                # banked at Target 1 (whole lots only)
+    t2_total = t1_part + per_unit * pips(pos.tp2) * (pos.units - pos.tp1_units) if pos.tp1_units > 0 else pips(pos.tp2) * pipv
+    return {"pipv": pipv, "notional": notional, "t1_part_usd": t1_part, "t2_total_usd": t2_total, "margin": notional / config.MARGIN_LEVERAGE,
             "stop_pips": pips(pos.sl_init), "t1_pips": pips(pos.tp1), "t2_pips": pips(pos.tp2),
             "stop_usd": pos.risk_usd, "t1_usd": pips(pos.tp1) * pipv, "t2_usd": pips(pos.tp2) * pipv}
 
@@ -112,16 +115,25 @@ def fmt_entry(pos, now: pd.Timestamp, why: list) -> str:
     if pos.tp1_units == 0:
         t1_rule = (f"At Target 1: move your stop to entry (worst case from then ≈ ₹0) and let it run to Target 2, "
                    f"or close everything and bank ≈ +{fm(m['t1_usd'])}")
+        money_lines = (f"• Max loss at the stop ≈ {fm(m['stop_usd'])} (costs included)\n"
+                       f"• Target 1 ≈ +{fm(m['t1_usd'])}   |   Target 2 (maximum) ≈ +{fm(m['t2_usd'])}\n")
     elif pos.tp1_units > 0:
-        t1_rule = f"At Target 1: close {pos.tp1_units / 100_000:.2f} of {lots:.2f} lots, move the stop to entry"
+        t1_rule = (f"At Target 1: close {pos.tp1_units / 100_000:.2f} of {lots:.2f} lots and move the stop to entry; "
+                   f"from then your worst case is the ≈ +{fm(m['t1_part_usd'])} you banked")
+        money_lines = (f"• Max loss at the stop ≈ {fm(m['stop_usd'])} (costs included)\n"
+                       f"• At Target 1: bank ≈ +{fm(m['t1_part_usd'])} (the {pos.tp1_units / 100_000:.2f} lot you close) = your MINIMUM profit once Target 1 is reached\n"
+                       f"• At Target 2: the rest closes, total ≈ +{fm(m['t2_total_usd'])} = your MAXIMUM profit\n")
     else:
         t1_rule = f"At Target 1: close {pos.params['tp1_frac']:.0%}, move the stop to entry"
+        money_lines = (f"• Max loss at the stop ≈ {fm(m['stop_usd'])} (costs included)\n"
+                       f"• Target 1 ≈ +{fm(m['t1_usd'])}   |   Target 2 (maximum) ≈ +{fm(m['t2_usd'])}\n")
     return (f"{banner}\n"
             f"{'🟢' if s > 0 else '🔴'} <b>{word} {p}</b> at {_px(p, pos.entry_mid)}   ⏰ {now:%H:%M} UTC ({_ist(now)})\n\n"
             f"<pre>{ladder}</pre>\n"
+            + ("<i>Ladder amounts = the whole position closed at that level; the partial exit at Target 1 is explained below.</i>\n" if pos.tp1_units > 0 else "") +
+            f"
             f"💰 <b>In money</b> - {lots:.2f} lot ({pos.units:,.0f} units)\n"
-            f"• Max loss at the stop ≈ {fm(m['stop_usd'])} (costs included)\n"
-            f"• Target 1 ≈ +{fm(m['t1_usd'])}   |   Target 2 (maximum) ≈ +{fm(m['t2_usd'])}\n"
+            f"{money_lines}"
             f"• Position value ≈ {fm(m['notional'])}; margin needed ≈ {fm(m['margin'])} at 1:{config.MARGIN_LEVERAGE} leverage (your broker decides)\n"
             f"• {t1_rule}\n"
             f"• After Target 2 or a stop the trade is done; nothing is held over the weekend\n\n"

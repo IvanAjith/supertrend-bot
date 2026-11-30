@@ -97,3 +97,15 @@ def test_live_replay_sends_each_pulse_once(tmp_path):
     assert len(pulses) == 8 and len(set(pulses)) == 8                      # 4 slots x 2 days, each once
     assert len([m for m in sent if "DAILY JOURNAL" in m]) == 2
     assert os.path.exists(tmp_path / "j" / "daily_studies.jsonl")
+
+
+def test_alert_for_a_50000_rupee_account_uses_three_lots_and_explains_partial_exit():
+    config.UNIT_STEP = 1000
+    now = pd.Timestamp("2026-12-02 08:00", tz="UTC")
+    p = make_position("a", "EURUSD", 1, "london_breakout", 78, str(now), 1.0906, 0.0011, 1.0, config.START_EQUITY, 1.0)
+    assert p.units == 3000 and p.tp1_units == 1000                         # 1% of Rs 50,000 = 0.03 lot, 0.01 sold at Target 1
+    m = T.fmt_entry(p, now, ["why"])
+    assert "0.03 lot" in m and "close 0.01 of 0.03 lots" in m and "MINIMUM profit" in m and "MAXIMUM profit" in m
+    mb = T.money_block(p)
+    assert mb["t2_total_usd"] > mb["t1_part_usd"] > 0 and mb["stop_usd"] > 4.5          # about $5.3 of the $5.68 budget
+    assert abs(config.START_EQUITY - 50000 / config.INR_PER_USD) < 1e-9

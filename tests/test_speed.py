@@ -17,6 +17,8 @@ def test_poll_plan():
     assert f(now_at(11, 0, 20), {"h1_fresh": True, "real_open": 0}, 10) is None                    # candle processed: done
     w = f(now_at(10, 58, 30), {"h1_fresh": True, "real_open": 0}, 0)                               # just before the close: wait for it
     assert w is not None and 60 < w < 150
+    w2 = f(now_at(10, 54, 30), {"h1_fresh": True, "real_open": 0}, 0)                              # a run that arrives a few minutes early still waits
+    assert w2 is not None and 300 < w2 <= config.WATCH_MAX_SECONDS
     assert f(now_at(10, 30), {"real_open": 1}, config.WATCH_MAX_SECONDS) is None                    # run budget used up
     assert f(now_at(11, 0, 20, day="2026-12-05"), {"h1_fresh": False}, 5) is None                    # Saturday: no polling
 

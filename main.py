@@ -54,7 +54,7 @@ def next_poll_seconds(now, info: dict, elapsed: float):
     if left <= 5:
         return None
     m = now.minute
-    if now.dayofweek < 5 and m >= 58:                                   # about to close an hourly candle: wait for it, then poll until it is there
+    if now.dayofweek < 5 and m >= 54:                                   # shortly before an hourly candle closes: wait for it, then poll until it is there
         s = (60 - m) * 60 - now.second + 8
         if s <= left:
             return s

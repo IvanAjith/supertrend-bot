@@ -133,7 +133,7 @@ def _run(prep, start, end, min_score, mode, news, sig_override, equity0, raw=Fal
             # 2) manage open positions of this pair
             for pos in [x for x in acct.open if x.pair == p]:
                 fills = []
-                if t.dayofweek == 4 and t.hour >= config.FRIDAY_FLAT_HOUR:
+                if t.dayofweek == 4 and t.hour >= config.FRIDAY_FLAT_HOUR and not raw:      # the old bot held over weekends
                     fills = pos.close_now("FRIDAY", o, q, str(t))
                 else:
                     fills = pos.on_bar(str(t), o, h, l, c, q, 1.0)

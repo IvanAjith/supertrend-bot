@@ -99,3 +99,18 @@ JOURNAL_DIR = _os.environ.get("FX_JOURNAL_DIR", "journal")
 CACHE_DIR = "data_cache"
 BACKTEST_DIR = "backtest_results"
 DAILY_SUMMARY_HOUR_UTC = 21   # the day's summary is sent by the first run at/after this hour
+
+
+# ---------------------------------------------------------------------------
+# BASKET (carry + momentum) - monthly, 7 USD pairs, dollar-neutral legs
+# ---------------------------------------------------------------------------
+BASKET_CAPITAL_INR = 50_000          # your capital
+INR_PER_USD = 88.0                   # rupee -> dollar conversion used for sizing and reports (edit when it moves)
+BASKET_MODE = "combo"                # "combo" (carry + momentum), "carry", "momentum"
+BASKET_K = 2                         # wanted legs per side (long K strongest, short K weakest currencies); the account size may force fewer
+BASKET_MOMENTUM_DAYS = 126           # about 6 months
+BASKET_TARGET_VOL = 0.10             # target annual volatility of the whole basket (used when the account is big enough)
+BASKET_MAX_TOTAL_LEVERAGE = 5.0      # total notional of all legs / equity never above this
+BASKET_STOP_ATR = 6.0                # disaster stop: 6 x daily ATR(20) from entry (tail protection, not a trading stop). None = no stop
+BASKET_SWAP_MARKUP_PCT = 0.75        # broker's yearly markup taken off the interest you earn / added to what you pay, per leg
+BASKET_UNIT_STEP = 1000              # 0.01 lot (also one NSE currency-futures lot of 1,000 units)

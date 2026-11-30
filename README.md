@@ -9,12 +9,15 @@
 | `RESEARCH_SURVEY.md` | What the research and our tests say about every kind of FX signal (chart tools, carry, momentum, COT, news, ML...) and what can honestly be built |
 | `BACKTEST_FINDINGS.md` | Every backtest round with numbers, and the pass/fail rule |
 | `SUPERTREND_BOT_REVIEW.md` | Why the old Supertrend bot lost (live record + backtest) |
+| `BASKET.md` | The carry + momentum basket: rules, lots for Rs 50,000 and other capitals, 18-year results, legal note |
+| `basket.py`, `basket_bot.py`, `basket_study.py` | Basket engine (shared by backtest and bot), the daily/monthly paper bot, the test |
+| `data_daily/`, `data_rates/` | Daily candles (7 USD pairs, 2008+) and short-term interest rates, refreshed by the **Fetch basket data** workflow |
 | `data_cache/` | Hourly candles: EURUSD and GBPUSD from 2020-01, the other 8 pairs from 2024-08 |
 | `results/`, `backtest_results/` | Raw outputs of the tests |
 | `legacy_supertrend_bot/` | The old bot, its settings and its live paper-trade history (19 closed trades, -4.55R) - kept for reference, its workflow is disabled |
 | `.github/workflows/forex-bot.yml` | Runs the bot every 15 minutes on GitHub Actions (state and journal on the `forex-data` branch) |
 
-Secrets used: `TELEGRAM_TOKEN`, `CHAT_ID`, `TWELVE_DATA_KEY` (unchanged from the old bot).
+Secrets used: `TELEGRAM_TOKEN`, `CHAT_ID`, `TWELVE_DATA_KEY` (unchanged from the old bot). Telegram commands: `/status /trades /pnl /summary /basket /close PAIR /help`.
 
 ---
 

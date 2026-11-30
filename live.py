@@ -289,6 +289,12 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
             notify(T.fmt_trades(acct, prices, rates))
         elif cmd == "pnl":
             notify(T.fmt_pnl(acct, closed_today))
+        elif cmd == "basket":
+            try:
+                import basket_bot
+                notify(basket_bot.status_text())
+            except Exception as e:
+                notify(f"Basket status unavailable: {e}")
         elif cmd == "summary":
             notify(T.fmt_summary(acct, today, closed_today, [p for p in acct.closed if p.shadow and (p.closed_at or "")[:10] == today],
                                  day["skipped"], day["signals"]))

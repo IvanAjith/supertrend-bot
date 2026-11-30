@@ -52,6 +52,9 @@ jobs:
       - name: Run one cycle
         working-directory: code
         run: python -u main.py --once
+      - name: Basket bot (daily check, monthly update)
+        working-directory: code
+        run: python -u basket_bot.py
       - name: Save state and journal to forex-data
         if: always()
         continue-on-error: true

@@ -17,7 +17,7 @@ import requests
 import config
 
 OHLC = ["open", "high", "low", "close"]
-IV_SECONDS = {"1h": 3600, "15m": 900}
+IV_SECONDS = {"1h": 3600, "15m": 900, "1d": 86400}
 
 
 def closed_only(df: pd.DataFrame, interval: str, now: pd.Timestamp = None) -> pd.DataFrame:
@@ -69,7 +69,7 @@ class TwelveDataProvider:
     `metered`: live.py then downloads H1 candles once per hour and 15-minute candles only for pairs with an open trade."""
     metered = True
     URL = "https://api.twelvedata.com/{ep}"
-    IV = {"1h": ("1h", 3600, 24), "15m": ("15min", 900, 96)}
+    IV = {"1h": ("1h", 3600, 24), "15m": ("15min", 900, 96), "1d": ("1day", 86400, 1)}
 
     def __init__(self, key: str = None):
         self.key = key or os.environ.get("TWELVE_DATA_KEY", "")

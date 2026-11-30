@@ -111,3 +111,11 @@ It runs the London-open breakout as a clearly labelled **forward test** (paper o
 # Round 3: the whole chart toolbox and machine learning (30 Nov 2026)
 See `RESEARCH_SURVEY.md` for the full survey. Headline: **0 of 382 signal tests (about 190 distinct indicators/patterns/time rules, H1 and H4) are real winners**; mean net result -0.05 ATR per trade in development and -0.07 in the untouched half with ECN costs; the development leaders all faded out of sample.
 Gradient boosting on ~190 indicators (walk-forward 2022-26): 50.2-50.9% accuracy, confident-call slice +0.02 ATR per trade, not significant. Details in `results/indicator_zoo.md` and `results/ml_test.md`.
+
+
+---
+# Round 4: carry + momentum basket, 18 years of daily data (30 Nov 2026) - see `BASKET.md` and `results/basket_study.md`
+* Variants (mode x K x stop) at Rs 5 lakh: Sharpe between -0.60 and +0.30 in the development half (2008-2019) and between -0.21 and +0.24 in the test half. Nothing is positive in both halves with a margin.
+* Versus random currency picks (80 seeds): percentile 39-57 development, 84-88 test.
+* Attribution: carry's interest income (+$536) is cancelled by its price losses (-$897); momentum lost on both.
+* At Rs 50,000 the 0.01-lot minimum forces ~3.3-4x leverage with one long and one short leg; the account can be knocked out of the strategy by a ~30% drawdown.

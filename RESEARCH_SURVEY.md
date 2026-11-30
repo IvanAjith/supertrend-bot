@@ -39,7 +39,7 @@ Method: a web survey of the research and market evidence, plus our own tests on 
 ## 4. What we can honestly build
 | Option | What you get | Honest expectation |
 |---|---|---|
-| A. **Carry + momentum basket bot** | Monthly Telegram "portfolio update": which currencies to be long/short, paper-logged, with journal | Small edge if any; slow; needs 10 pairs + interest-rate data; must pass the same untouched-data test first |
+| A. **Carry + momentum basket bot** (BUILT, see `BASKET.md`) | Monthly Telegram "portfolio update": which currencies to be long/short, lots for your capital, paper-logged, with journal | Tested on 18 years: about break-even, not distinguishable from random picks (percentile 39-88); carry earns interest but loses it back on price |
 | B. **Journal / learning bot for your own trades** | You log trades you take (like the Indian bot's `/add`); it tracks, measures R, finds your own mistakes nightly and weekly | Real, immediate value; it improves discipline, not the market |
 | C. **Forward test of London breakout** (running now) | Experimental labelled alerts, paper only | About break-even; the live record is the evidence |
 

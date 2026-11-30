@@ -166,3 +166,46 @@ Full report is in the journal/weekly folder.
 
 ❌ Forex bot run FAILED. <link to the GitHub run>
 ```
+
+## BASKET - monthly update with KEEP / CLOSE / OPEN (replay on real prices, Rs 50,000 account)
+
+```
+📊 MONTHLY BASKET UPDATE - Mar 2025
+Last month: ₹-947 | account ≈ ₹48,971 (-2.1% since start of ₹50,000)
+
+Ranking (interest-rate gap to USD / 6-month move vs USD):
+1. GBP  carry +0.2%  |  6-month move -4.0%  → LONG
+2. AUD  carry -0.2%  |  6-month move -8.1%  → -
+3. EUR  carry -1.6%  |  6-month move -6.7%  → -
+4. CAD  carry -1.5%  |  6-month move -6.8%  → -
+5. JPY  carry -3.9%  |  6-month move -4.6%  → -
+6. NZD  carry -0.5%  |  6-month move -10.4%  → -
+7. CHF  carry -4.1%  |  6-month move -6.5%  → SHORT
+
+WHAT TO DO
+🔴 CLOSE BUY USDJPY 0.01 lot (it is short JPY) at 150.614  → this leg ₹-2,464
+🟢 OPEN  BUY USDCHF 0.01 lot at 0.90330  (short CHF) - stop 0.87564
+✅ KEEP  BUY GBPUSD 0.01 lot (it is long GBP) (since 2024-12-02, -1.8% of account) - stop 1.19873
+
+Size: 2 leg(s) at the sizes above | notional ≈ ₹198,870 = 4.1x your account | each leg is 1,000 units (0.01 lot, also one NSE currency-futures lot)
+ℹ️ account size allows only 1 leg(s) per side instead of 2 (leverage cap 5x)
+
+Money comes from the interest-rate gap (paid/received daily) plus price moves. Long a currency = BUY XXXUSD or SELL USDXXX.
+🧪 EXPERIMENTAL - in the 18-year backtest this basket was about break-even (see results/basket_study.md). Paper only: do not risk real money on it.
+```
+
+## BASKET - disaster stop hit (replay on real prices)
+
+```
+🛑 Basket stop hit - BUY USDCHF 0.01 lot closed at 0.87554
+This leg: ₹-2,651. It stays out until the next monthly update.
+Account now ≈ ₹47,800
+```
+
+## /basket command
+
+```
+🧺 Basket (paper) - realised equity ≈ ₹44,414 (start ₹50,000)
+BUY GBPUSD 0.01 lot since 2024-12-02, entry 1.26974, stop 1.19873
+Last monthly update: 2025-04
+```

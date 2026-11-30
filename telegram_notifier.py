@@ -182,4 +182,4 @@ def fmt_summary(acct, day: str, closed_today: list, shadow_today: list, skipped:
 
 
 HELP = ("<b>Commands</b>\n/status - bot health\n/trades - open paper trades\n/pnl - account and today's result\n"
-        "/summary - today so far\n/close PAIR - close a paper trade at the latest price\n/help - this list")
+        "/summary - today so far\n/basket - the monthly carry+momentum basket\n/close PAIR - close a paper trade at the latest price\n/help - this list")

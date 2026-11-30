@@ -106,3 +106,8 @@ Lessons worth keeping:
 
 ## What the live bot does now
 It runs the London-open breakout as a clearly labelled **forward test** (paper only). It is the least-bad candidate, not a validated one: the labelled alerts stay until a strategy passes this test.
+
+---
+# Round 3: the whole chart toolbox and machine learning (30 Nov 2026)
+See `RESEARCH_SURVEY.md` for the full survey. Headline: **0 of 382 signal tests (about 190 distinct indicators/patterns/time rules, H1 and H4) are real winners**; mean net result -0.05 ATR per trade in development and -0.07 in the untouched half with ECN costs; the development leaders all faded out of sample.
+Gradient boosting on ~190 indicators (walk-forward 2022-26): 50.2-50.9% accuracy, confident-call slice +0.02 ATR per trade, not significant. Details in `results/indicator_zoo.md` and `results/ml_test.md`.

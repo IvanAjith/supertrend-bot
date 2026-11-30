@@ -1,8 +1,6 @@
 __pycache__/
 *.pyc
-data_cache/
 state/
 journal/
-backtest_results/
 .env
 outbox.log

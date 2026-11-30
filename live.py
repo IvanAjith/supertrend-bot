@@ -17,6 +17,8 @@ import config
 import strategies as S
 import journal as J
 import telegram_notifier as T
+import pulse as PU
+import daily_journal as DJ
 from account import Account, quote_to_usd
 from trade import make_position
 
@@ -190,6 +192,12 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
         f = S.build_features(h1)
         sf = S.signals_frame(f, config.ACTIVE_STRATEGIES)
         row, sg = f.iloc[-1], sf.iloc[-1]
+        near = PU.near_trigger(p, f, now)
+        if near and f"{p}:{near[0]}" not in st.setdefault("near", {}).get(today, []):
+            notify(PU.fmt_near(p, near[0], near[1], near[2], row, now))
+            st["near"].setdefault(today, []).append(f"{p}:{near[0]}")
+            st["near"] = {k: v for k, v in st["near"].items() if k >= (now - pd.Timedelta(days=2)).strftime("%Y-%m-%d")}
+            dirty = True
         if sg["dir"] == 0 or sg["score"] < config.SHADOW_SCORE:
             continue
         if st["acted"].get(p) == str(ts):
@@ -273,6 +281,21 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
         st["h1_hour"], dirty = this_hour, True
     st["heads_up"] = {k: v for k, v in st["heads_up"].items() if k >= (now - pd.Timedelta(days=3)).strftime("%Y-%m-%d")}
 
+    # --- 2b) market pulse: what the chart looks like, a few times a day
+    if now.dayofweek < 5 and data and now.hour >= min(config.PULSE_HOURS_UTC):
+        pp = [p for p in config.TRADE_PAIRS if p in data and "h1" in data[p]]
+        slots = [h for h in config.PULSE_HOURS_UTC if h <= now.hour]
+        key = f"{today}-{slots[-1]:02d}" if slots else ""
+        if pp and key and key not in st.setdefault("pulses", []):
+            try:
+                blocks = [PU.pair_pulse(p, data[p]["h1"], now) for p in pp]
+                nxt = next((h for h in config.PULSE_HOURS_UTC if h > now.hour), None)
+                notify(PU.fmt_pulse(blocks, now, f"Next pulse {nxt:02d}:00 UTC." if nxt else f"Next: the daily journal at {config.DAILY_SUMMARY_HOUR_UTC}:00 UTC."))
+            except Exception as e:                      # a description must never stop trading
+                log("pulse failed", e)
+            st["pulses"] = (st["pulses"] + [key])[-12:]
+            dirty = True
+
     # --- 3) Telegram commands (answered at the next run, so within ~15 min) -----------------------------
     st["cmd_offset"], cmds = get_commands(st["cmd_offset"])
     for text in cmds:
@@ -321,6 +344,19 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
                 notify("🧪 <b>Nightly learning</b>\nMost common warning factors in today's losers: " +
                        ", ".join(f"{J.WARN[k][0]} ×{n}" for k, n in cnt.most_common(3)) +
                        "\n<i>Hints from a few trades - the weekly review checks them over many trades before any rule changes.</i>")
+        try:
+            h1s = {p: data[p]["h1"] for p in config.TRADE_PAIRS if p in data and "h1" in data[p]}
+            for p in config.TRADE_PAIRS:
+                if p in pairs and p not in h1s:
+                    h1s[p] = provider.history(p, "1h", config.H1_HISTORY_DAYS, now=now)
+            opened = [x for x in acct.closed + acct.open if not x.shadow and x.opened_at[:10] == today]
+            activity = (f"{day['signals']} signals seen, {len(opened)} entries, {len(closed_today)} trades closed today "
+                        f"({sum(x.realized() for x in closed_today):+.2f} USD)" + (f"; skipped: {', '.join(f'{k} x{v}' for k, v in list(day['skipped'].items())[:3])}" if day["skipped"] else ""))
+            tg = DJ.run(h1s, now, journal_dir, activity)
+            if tg:
+                notify(tg)
+        except Exception as e:
+            log("daily journal failed", e)
         st["summary_day"], dirty = today, True
 
     acct.closed = acct.closed[-60:]

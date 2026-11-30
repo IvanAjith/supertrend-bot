@@ -56,6 +56,7 @@ class Position:
     context: dict = field(default_factory=dict)
     alerted: bool = False
     closed_at: str = ""
+    q2usd: float = 1.0        # USD value of one unit of the quote currency at entry (for money amounts in alerts)
     tp1_units: float = -1.0   # units sold at Target 1 (0 = single minimum lot: nothing is sold, the stop just moves to break-even); -1 = use tp1_frac
 
     # --- helpers -----------------------------------------------------------------------------------
@@ -178,7 +179,7 @@ def make_position(pid, pair, side, strat, score, at, mid, atr, q2usd, equity, ri
         else:
             tp1_units = 0.0
     return Position(
-        tp1_units=tp1_units, id=pid, pair=pair, side=side, strat=strat, score=round(float(score), 1), opened_at=at,
+        tp1_units=tp1_units, q2usd=q2usd, id=pid, pair=pair, side=side, strat=strat, score=round(float(score), 1), opened_at=at,
         entry=entry, entry_mid=mid, sl=sl, sl_init=sl,
         tp1=mid + side * params["tp1_r"] * r_price, tp2=mid + side * params["tp2_r"] * r_price,
         units=units, units_left=units, risk_usd=risk_usd, atr=atr, hs=hs, slip=slip, params=dict(params),

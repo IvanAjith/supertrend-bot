@@ -79,26 +79,53 @@ def _ist(ts: pd.Timestamp) -> str:
     return (ts + pd.Timedelta(hours=5, minutes=30)).strftime("%I:%M %p IST").lstrip("0")
 
 
+def fm(usd: float) -> str:
+    """Rupees first, dollars in brackets."""
+    return f"₹{abs(usd) * config.INR_PER_USD:,.0f} (${abs(usd):,.2f})"
+
+
+def money_block(pos) -> dict:
+    """All the money figures of a trade for the whole position (0.01 lot = 1,000 units)."""
+    from basket import unit_usd
+    p = pos.pair
+    pipv = pos.units * config.PAIRS[p]["pip"] * pos.q2usd                       # USD per pip for the whole position
+    pips = lambda x: abs(x - pos.entry_mid) / config.PAIRS[p]["pip"]
+    notional = pos.units * unit_usd(p, pos.entry_mid)
+    return {"pipv": pipv, "notional": notional, "margin": notional / config.MARGIN_LEVERAGE,
+            "stop_pips": pips(pos.sl_init), "t1_pips": pips(pos.tp1), "t2_pips": pips(pos.tp2),
+            "stop_usd": pos.risk_usd, "t1_usd": pips(pos.tp1) * pipv, "t2_usd": pips(pos.tp2) * pipv}
+
+
 def fmt_entry(pos, now: pd.Timestamp, why: list) -> str:
     p, s = pos.pair, pos.side
-    word, dot = ("BUY", "🟢") if s > 0 else ("SELL", "🔴")
-    r = pos.r_price
+    banner = "🟩🟩🟩 <b>BUY SIGNAL</b> 🟩🟩🟩" if s > 0 else "🟥🟥🟥 <b>SELL SIGNAL</b> 🟥🟥🟥"
+    word = "BUY" if s > 0 else "SELL"
+    m = money_block(pos)
     lots = pos.units / 100_000
+    rows = [("TARGET 2", pos.tp2, f"+{m['t2_pips']:.1f} pips", f"+₹{m['t2_usd'] * config.INR_PER_USD:,.0f}"),
+            ("TARGET 1", pos.tp1, f"+{m['t1_pips']:.1f} pips", f"+₹{m['t1_usd'] * config.INR_PER_USD:,.0f}"),
+            ("ENTRY   ", pos.entry_mid, "", ""),
+            ("STOPLOSS", pos.sl_init, f"-{m['stop_pips']:.1f} pips", f"-₹{m['stop_usd'] * config.INR_PER_USD:,.0f}")]
+    if s < 0:
+        rows = rows[::-1]
+    ladder = "\n".join(f"{n}  {_px(p, v):>9}  {a:>11}  {b:>8}" for n, v, a, b in rows)
     if pos.tp1_units == 0:
-        tp1_text = "move stop to entry (single 0.01 lot: nothing to sell, keep the whole trade)"
+        t1_rule = (f"At Target 1: move your stop to entry (worst case from then ≈ ₹0) and let it run to Target 2, "
+                   f"or close everything and bank ≈ +{fm(m['t1_usd'])}")
     elif pos.tp1_units > 0:
-        tp1_text = f"close {pos.tp1_units / 100_000:.2f} of {lots:.2f} lots, move stop to entry"
+        t1_rule = f"At Target 1: close {pos.tp1_units / 100_000:.2f} of {lots:.2f} lots, move the stop to entry"
     else:
-        tp1_text = f"close {pos.params['tp1_frac']:.0%}, move stop to entry"
-    return (f"🚨🚨 <b>ENTRY ALERT - {word} NOW</b> 🚨🚨\n"
-            f"{dot} <b>{word} {p}</b> at {_px(p, pos.entry_mid)}\n"
-            f"⏰ {now:%H:%M} UTC ({_ist(now)})\n\n"
-            f"🛑 Stoploss: {_px(p, pos.sl_init)}  ({_pips(p, r):.1f} pips)\n"
-            f"🎯 Target 1: {_px(p, pos.tp1)}  (+{_pips(p, abs(pos.tp1 - pos.entry_mid)):.1f} pips) - {tp1_text}\n"
-            f"🎯 Target 2: {_px(p, pos.tp2)}  (+{_pips(p, abs(pos.tp2 - pos.entry_mid)):.1f} pips) - the rest; stop trails {pos.params['trail_atr']:g} ATR behind\n\n"
-            f"📦 Paper size {lots:.2f} lots ({pos.units:,.0f} units) | risk ${pos.risk_usd:,.0f} at the stop | "
-            f"R:R to T2 = 1:{pos.params['tp2_r']:g}\n"
-            f"📊 Score: {pos.score:.0f}/100 | strategy: {pos.strat.replace('_', ' ')}\n\n"
+        t1_rule = f"At Target 1: close {pos.params['tp1_frac']:.0%}, move the stop to entry"
+    return (f"{banner}\n"
+            f"{'🟢' if s > 0 else '🔴'} <b>{word} {p}</b> at {_px(p, pos.entry_mid)}   ⏰ {now:%H:%M} UTC ({_ist(now)})\n\n"
+            f"<pre>{ladder}</pre>\n"
+            f"💰 <b>In money</b> - {lots:.2f} lot ({pos.units:,.0f} units)\n"
+            f"• Max loss at the stop ≈ {fm(m['stop_usd'])} (costs included)\n"
+            f"• Target 1 ≈ +{fm(m['t1_usd'])}   |   Target 2 (maximum) ≈ +{fm(m['t2_usd'])}\n"
+            f"• Position value ≈ {fm(m['notional'])}; margin needed ≈ {fm(m['margin'])} at 1:{config.MARGIN_LEVERAGE} leverage (your broker decides)\n"
+            f"• {t1_rule}\n"
+            f"• After Target 2 or a stop the trade is done; nothing is held over the weekend\n\n"
+            f"📊 Score {pos.score:.0f}/100 | strategy: {pos.strat.replace('_', ' ')}\n"
             f"💡 Why: {'; '.join(why)}\n\n"
             f"<i>Score = how many conditions line up, not a win probability.</i>"
             + ("" if config.VALIDATED else "\n\n🧪 <b>EXPERIMENTAL</b> - this strategy has not passed the out-of-sample test (about break-even in the backtest). "

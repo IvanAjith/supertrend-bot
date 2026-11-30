@@ -10,10 +10,12 @@ import argparse
 import json
 import os
 import datetime as dt
+import numpy as np
 import pandas as pd
 
 import config
 import journal as J
+import daily_journal as DJ
 
 MIN_N, MIN_GAP = 8, 15.0       # trades needed in a group, and win-rate gap (points) vs the rest
 
@@ -109,6 +111,55 @@ def render(week: pd.DataFrame, allt: pd.DataFrame, title: str) -> str:
     return "\n".join(L)
 
 
+def study_section(journal_dir: str, now: pd.Timestamp):
+    """Market-study part of the weekly meeting, built from the daily studies. Returns (markdown lines, telegram lines)."""
+    rows = DJ.load_rows(journal_dir)
+    if not rows:
+        return [], []
+    cut = (now - pd.Timedelta(days=7)).strftime("%Y-%m-%d")
+    wk = [r for r in rows if r["date"] >= cut]
+    ev_w, ev_a = DJ.evidence(wk), DJ.evidence(rows)
+    types = pd.Series([r["day_type"] for r in wk]).value_counts().to_dict() if wk else {}
+    rng = np.mean([r["range_vs_avg"] for r in wk if r["range_vs_avg"]]) if wk else 0
+    md = ["## Market study of the week (from the daily journals)",
+          f"* {len({r['date'] for r in wk})} days studied; day types: " + (", ".join(f"{v} {k}" for k, v in types.items()) or "none") + f"; average range {rng * 100:.0f}% of normal.",
+          f"* London breakouts this week: {ev_w['all']['n']} ({ev_w['all']['followed']} followed through, {ev_w['all']['failed']} failed); "
+          f"with the H4 trend {ev_w['with']['followed']}/{ev_w['with']['n']}, against it {ev_w['against']['followed']}/{ev_w['against']['n']}.",
+          f"* Since the journal began ({len({r['date'] for r in rows})} days): {ev_a['all']['n']} breakouts, follow-through with the trend "
+          f"{ev_a['with']['pct']}% (n={ev_a['with']['n']}) vs against {ev_a['against']['pct']}% (n={ev_a['against']['n']})."]
+    good, better = [], []
+    br = [r for r in rows if r.get("london")]
+    def pct(sub):
+        ok = sum(r["london"]["outcome"].startswith("followed") for r in sub); bad = sum(r["london"]["outcome"].startswith("failed") for r in sub)
+        return (100 * ok / (ok + bad) if ok + bad else None), ok + bad
+    w_, n_w = pct([r for r in br if r["london"]["with_h4"]]); a_, n_a = pct([r for r in br if not r["london"]["with_h4"]])
+    if w_ is not None and a_ is not None and n_w >= MIN_N and n_a >= MIN_N:
+        if w_ - a_ >= MIN_GAP:
+            good.append(f"Trading only WITH the H4 trend is supported: {w_:.0f}% follow-through vs {a_:.0f}% against it.")
+        elif a_ - w_ >= MIN_GAP:
+            better.append(f"Breakouts AGAINST the H4 trend followed through more ({a_:.0f}% vs {w_:.0f}%): consider relaxing the trend requirement.")
+    q, n_q = pct([r for r in br if r["range_vs_avg"] is not None and r["range_vs_avg"] < 0.7])
+    nq, n_nq = pct([r for r in br if r["range_vs_avg"] is not None and r["range_vs_avg"] >= 0.7])
+    if q is not None and nq is not None and n_q >= MIN_N and n_nq >= MIN_N and nq - q >= MIN_GAP:
+        better.append(f"Breakouts on quiet days (range under 70% of normal) followed through only {q:.0f}% vs {nq:.0f}%: consider skipping quiet days.")
+    wide, n_wd = pct([r for r in br if (r["asia_width_atr"] or 0) > 3.5]); nar, n_nr = pct([r for r in br if (r["asia_width_atr"] or 9) <= 3.5])
+    if wide is not None and nar is not None and n_wd >= MIN_N and n_nr >= MIN_N and abs(wide - nar) >= MIN_GAP:
+        (better if wide < nar else good).append(f"Wide Asian ranges (over 3.5 ATR) follow through {wide:.0f}% vs {nar:.0f}% for narrower ones.")
+    md += ["", "### What worked"] + ([f"* {x}" for x in good] or ["* Nothing is proven yet (each group needs 8+ breakouts and a 15-point gap)."]) + \
+          ["", "### What to do better / avoid"] + ([f"* {x}" for x in better] or ["* No avoidable pattern is proven yet."])
+    tg = [f"🧠 Market study: {ev_w['all']['n']} London breakouts this week ({ev_w['all']['followed']} followed through, {ev_w['all']['failed']} failed); with H4 trend {ev_w['with']['followed']}/{ev_w['with']['n']}, against {ev_w['against']['followed']}/{ev_w['against']['n']}.",
+          "✅ " + (good[0] if good else "Nothing proven yet (needs 8+ breakouts per group)."), "⚠️ " + (better[0] if better else "No avoidable pattern proven yet.")]
+    # basket results of the week
+    bp = os.path.join(journal_dir, "basket_trades.jsonl")
+    if os.path.exists(bp):
+        bt = [json.loads(x) for x in open(bp) if x.strip()]
+        wb = [b for b in bt if b["close"] >= cut]
+        if wb:
+            md += ["", "## Basket legs closed this week"] + [f"* {b['role']} {b['ccy']} ({b['pair']}) {b['open']} -> {b['close']}: ₹{b['pnl_inr']:+,.0f} ({b['why']})" for b in wb]
+            tg.append(f"🧺 Basket legs closed this week: {len(wb)}, total ₹{sum(b['pnl_inr'] for b in wb):+,.0f}")
+    return md, tg
+
+
 def digest(week: pd.DataFrame, allt: pd.DataFrame, title: str) -> str:
     wr, ar = week[~week.shadow], allt[~allt.shadow]
     ws, as_ = stat(wr), stat(ar)
@@ -130,20 +181,32 @@ def main(argv=None):
     ap.add_argument("--telegram", action="store_true")
     a = ap.parse_args(argv)
     allt = load(a.journal_dir)
-    if allt.empty:
-        print("No journal yet.")
-        return
     now = pd.Timestamp.now(tz="UTC")
-    week = allt[allt.closed_ts >= now - pd.Timedelta(days=7)]
     title = f"{(now - pd.Timedelta(days=7)):%d %b} - {now:%d %b %Y}"
+    s_md, s_tg = study_section(a.journal_dir, now)
+    if allt.empty:
+        if not s_md:
+            print("No journal yet.")
+            return
+        md = f"# Forex weekly meeting - {title}\n\nNo closed paper trades yet this week; the market study below is built from the daily journals.\n"
+        os.makedirs(os.path.join(a.journal_dir, "weekly"), exist_ok=True)
+        open(os.path.join(a.journal_dir, "weekly", f"{now:%Y-%m-%d}.md"), "w").write(md + "\n" + "\n".join(s_md))
+        print(md + "\n".join(s_md))
+        if a.telegram:
+            import telegram_notifier as T
+            T.send(f"📊 <b>Weekly meeting {title}</b>\nNo closed paper trades this week.\n" + "\n".join(s_tg))
+        return
+    week = allt[allt.closed_ts >= now - pd.Timedelta(days=7)]
     md = render(week, allt, title)
+    if s_md:
+        md += "\n\n" + "\n".join(s_md)
     os.makedirs(os.path.join(a.journal_dir, "weekly"), exist_ok=True)
     path = os.path.join(a.journal_dir, "weekly", f"{now:%Y-%m-%d}.md")
     open(path, "w").write(md)
     print(md, "\n\nsaved", path)
     if a.telegram:
         import telegram_notifier as T
-        T.send(digest(week, allt, title))
+        T.send(digest(week, allt, title) + ("\n" + "\n".join(s_tg) if s_tg else ""))
 
 
 if __name__ == "__main__":

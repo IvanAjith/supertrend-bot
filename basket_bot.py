@@ -37,6 +37,23 @@ def fmt_leg(L, now_px=None, held=False):
     return s + (f" (it is {'long' if L['role'] > 0 else 'short'} {L['ccy']})" if held else "")
 
 
+def rs(usd): return f"₹{abs(usd) * config.INR_PER_USD:,.0f}"
+
+
+def leg_money(L, price, rr, vol_ann):
+    """One line of money facts for a leg (whole position)."""
+    notional = L["units"] * B.unit_usd(L["pair"], price)
+    parts = [f"value {rs(notional)}", f"margin ≈ {rs(notional / config.MARGIN_LEVERAGE)} at 1:{config.MARGIN_LEVERAGE}"]
+    if L["stop"]:
+        loss = -B._pnl_usd(L["pair"], L["s_pair"], L["units"], L["entry"], L["stop"])
+        parts.append(f"loss if the stop hits ≈ {rs(loss)}")
+    gap = (rr[L["ccy"]] - rr["USD"]) / 100.0
+    swap_m = notional * (L["role"] * gap - config.BASKET_SWAP_MARKUP_PCT / 100.0) / 12
+    parts.append(f"interest ≈ {'+' if swap_m >= 0 else '-'}{rs(swap_m)}/month")
+    parts.append(f"normal monthly swing ±{rs(notional * vol_ann / np.sqrt(12))}")
+    return "      " + " | ".join(parts)
+
+
 def px(pair, x): return f"{x:.3f}" if pair.endswith("JPY") else f"{x:.5f}"
 
 
@@ -119,6 +136,7 @@ def rebalance(st, daily, rates, now, notify, journal_dir, provider=None):
     longs, shorts = B.pick_legs(sc, n_side) if n_side else ([], [])
     want = {c: 1 for c in longs}; want.update({c: -1 for c in shorts})
     lines_keep, lines_close, lines_open = [], [], []
+    rr_now = B.rate_row(rates, t)
     pnl_month = eq - st.get("month_start_marked", eq)          # result since the previous monthly update (all legs, stops included)
     keep = []
     for L in st["legs"]:
@@ -152,6 +170,7 @@ def rebalance(st, daily, rates, now, notify, journal_dir, provider=None):
                "swap": 0.0, "cost_in": cost_in, "last_bar": str(daily[pair].index[-1].date()), "info": info}
         st["legs"].append(leg)
         lines_open.append(f"🟢 OPEN  {fmt_leg(leg)} at {px(pair, p)}  ({'long' if role > 0 else 'short'} {c}) - stop {px(pair, stop)}" if stop else f"🟢 OPEN  {fmt_leg(leg)} at {px(pair, p)}")
+        lines_open.append(leg_money(leg, p, rr_now, vols[pair]))
     st["last_rebalance"] = now.strftime("%Y-%m")
     acct_inr = _inr(equity_now(st, daily))
     start_inr = config.BASKET_CAPITAL_INR
@@ -167,6 +186,11 @@ def rebalance(st, daily, rates, now, notify, journal_dir, provider=None):
     if st["legs"]:
         msg.append(f"Size: {len(st['legs'])} leg(s) at the sizes above | notional ≈ ₹{_inr(notional):,.0f} = {notional / eq:.1f}x your account | each leg is 1,000 units "
                    "(0.01 lot, also one NSE currency-futures lot)")
+    if st["legs"]:
+        tot_loss = sum(-B._pnl_usd(L["pair"], L["s_pair"], L["units"], L["entry"], L["stop"]) for L in st["legs"] if L["stop"])
+        if tot_loss:
+            msg.append(f"💰 If every stop is hit: ≈ -₹{tot_loss * config.INR_PER_USD:,.0f} = {tot_loss / eq * 100:.1f}% of your account. "
+                       "There is no fixed profit target: the legs are held until the next monthly update (or their stop); profit or loss is whatever the prices did, plus interest.")
     msg += [f"ℹ️ {n}" for n in notes]
     msg += ["", "Money comes from the interest-rate gap (paid/received daily) plus price moves. Long a currency = BUY XXXUSD or SELL USDXXX.",
             "🧪 <b>EXPERIMENTAL</b> - in the 18-year backtest this basket was about break-even (see results/basket_study.md). Paper only: do not risk real money on it."]

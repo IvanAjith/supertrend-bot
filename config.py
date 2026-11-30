@@ -114,3 +114,10 @@ BASKET_MAX_TOTAL_LEVERAGE = 5.0      # total notional of all legs / equity never
 BASKET_STOP_ATR = 6.0                # disaster stop: 6 x daily ATR(20) from entry (tail protection, not a trading stop). None = no stop
 BASKET_SWAP_MARKUP_PCT = 0.75        # broker's yearly markup taken off the interest you earn / added to what you pay, per leg
 BASKET_UNIT_STEP = 1000              # 0.01 lot (also one NSE currency-futures lot of 1,000 units)
+
+# ---------------------------------------------------------------------------
+# Money display and market pulse
+# ---------------------------------------------------------------------------
+MARGIN_LEVERAGE = 30            # only for the "margin needed" line in alerts; your broker's leverage decides the real figure
+PULSE_HOURS_UTC = (6, 9, 12, 15)    # market-pulse messages (first run at or after these UTC hours): 11:30, 14:30, 17:30, 20:30 IST
+NEAR_TRIGGER_ATR = 0.3          # "approaching the London-breakout trigger" alert when the last close is this close (in ATR) to the range edge

@@ -6,6 +6,7 @@
 
 | Where | What |
 |---|---|
+| `TELEGRAM_MOCKUPS.md` | Every message the bots send (signals with ₹/$ money lines, pulse, daily journal, weekly meeting, basket) |
 | `RESEARCH_SURVEY.md` | What the research and our tests say about every kind of FX signal (chart tools, carry, momentum, COT, news, ML...) and what can honestly be built |
 | `BACKTEST_FINDINGS.md` | Every backtest round with numbers, and the pass/fail rule |
 | `SUPERTREND_BOT_REVIEW.md` | Why the old Supertrend bot lost (live record + backtest) |
@@ -18,6 +19,8 @@
 | `.github/workflows/forex-bot.yml` | Runs the bot every 15 minutes on GitHub Actions (state and journal on the `forex-data` branch) |
 
 Secrets used: `TELEGRAM_TOKEN`, `CHAT_ID`, `TWELVE_DATA_KEY` (unchanged from the old bot). Telegram commands: `/status /trades /pnl /summary /basket /close PAIR /help`.
+
+**What you receive:** 🟩/🟥 BUY/SELL SIGNAL (ladder with entry, targets, stop, ₹ and $ amounts, margin) - 🔭 MARKET PULSE at 06/09/12/15 UTC - ⚡ APPROACHING A CALL when price nears the London trigger - target/stop messages - 🔚 daily summary and 📓 DAILY JOURNAL (21:00 UTC) - 📊 weekly meeting (Friday) - 📊 monthly basket update. Pulse hours: `PULSE_HOURS_UTC` in `config.py`.
 
 ---
 

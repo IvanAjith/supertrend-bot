@@ -1,0 +1,37 @@
+name: Fetch basket data
+
+# Downloads daily candles (Twelve Data) and short-term interest rates (FRED) and commits them to the repo.
+# Run by hand from the Actions tab; the monthly schedule keeps the interest rates fresh for the basket bot.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: "17 5 2 * *"       # 2nd of each month, 05:17 UTC
+
+concurrency:
+  group: fetch-data
+  cancel-in-progress: false
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    permissions:
+      contents: write
+    env:
+      TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install requests pandas
+      - run: python tools/fetch_basket_data.py
+      - name: Commit the data
+        run: |
+          git config user.name "forex-bot"
+          git config user.email "forex-bot@users.noreply.github.com"
+          git add data_daily data_rates
+          git diff --cached --quiet && { echo "No change"; exit 0; }
+          git commit -q -m "data: refresh daily candles and interest rates [skip ci]"
+          for i in 1 2 3; do git push -q origin HEAD:${{ github.ref_name }} && exit 0; git pull -q --rebase origin ${{ github.ref_name }}; done
+          exit 1

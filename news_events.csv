@@ -1,0 +1,6 @@
+# High-impact events the bot must not trade into. One per line: utc_datetime,currency,title
+# (the US Non-Farm Payrolls Friday is already built in). Copy dates from any economic calendar, e.g. FOMC, ECB, BoE, BoJ, CPI.
+# A currency of ALL-pairs events (FOMC, US CPI) should be USD. Leave currency empty to block every pair.
+# Example (delete the leading # to use):
+# 2026-12-16T19:00:00Z,USD,FOMC rate decision
+utc_datetime,currency,title

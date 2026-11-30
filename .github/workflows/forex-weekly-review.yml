@@ -1,0 +1,46 @@
+name: Forex weekly review
+
+on:
+  schedule:
+    - cron: "30 21 * * 5"      # Friday 21:30 UTC (03:00 IST Saturday), after the Friday flat-out
+  workflow_dispatch:
+
+concurrency:
+  group: forex-bot
+  cancel-in-progress: false
+
+jobs:
+  review:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    env:
+      TELEGRAM_TOKEN: ${{ secrets.TELEGRAM_TOKEN }}
+      CHAT_ID: ${{ secrets.CHAT_ID }}
+      TWELVE_DATA_KEY: ${{ secrets.TWELVE_DATA_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: code
+      - name: Check out forex-data
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          git config --global user.name "forex-bot"
+          git config --global user.email "forex-bot@users.noreply.github.com"
+          git clone --quiet --depth 1 --branch forex-data "https://x-access-token:${GH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" data || { echo "No data branch yet"; exit 0; }
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r code/requirements.txt
+      - name: Weekly review
+        working-directory: code
+        run: |
+          [ -d ../data/journal ] || { echo "No journal yet"; exit 0; }
+          python weekly_review.py --journal-dir ../data/journal --telegram
+      - name: Save the report
+        working-directory: data
+        run: |
+          git add -A; git diff --cached --quiet && exit 0
+          git commit -q -m "weekly review $(date -u +%F)"; git push -q origin forex-data

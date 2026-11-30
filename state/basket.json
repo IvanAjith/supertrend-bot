@@ -1,0 +1,47 @@
+{
+ "equity": 568.0580642529834,
+ "legs": [
+  {
+   "ccy": "JPY",
+   "role": 1,
+   "pair": "USDJPY",
+   "s_pair": -1,
+   "units": 1000,
+   "entry": 159.63566,
+   "stop": 163.70780400000004,
+   "opened": "2026-11-30",
+   "swap": 0.0,
+   "cost_in": -0.034452267823737004,
+   "last_bar": "2026-11-29",
+   "info": {
+    "carry_gap_pct": -2.65,
+    "mom_6m_pct": 2.51,
+    "score": 0.55
+   }
+  },
+  {
+   "ccy": "CHF",
+   "role": -1,
+   "pair": "USDCHF",
+   "s_pair": 1,
+   "units": 1000,
+   "entry": 0.839925,
+   "stop": 0.8120130000000001,
+   "opened": "2026-11-30",
+   "swap": 0.0,
+   "cost_in": -0.08930166101095106,
+   "last_bar": "2026-11-29",
+   "info": {
+    "carry_gap_pct": -4.21,
+    "mom_6m_pct": -2.42,
+    "score": -0.9
+   }
+  }
+ ],
+ "closed": [],
+ "month_pnl": 0.0,
+ "month_start_marked": 563.985,
+ "last_rebalance": "2026-11",
+ "day_done": "2026-11-30",
+ "marked_equity_usd": 563.98
+}

@@ -131,7 +131,6 @@ def fmt_entry(pos, now: pd.Timestamp, why: list) -> str:
             f"{'🟢' if s > 0 else '🔴'} <b>{word} {p}</b> at {_px(p, pos.entry_mid)}   ⏰ {now:%H:%M} UTC ({_ist(now)})\n\n"
             f"<pre>{ladder}</pre>\n"
             + ("<i>Ladder amounts = the whole position closed at that level; the partial exit at Target 1 is explained below.</i>\n" if pos.tp1_units > 0 else "") +
-            f"
             f"💰 <b>In money</b> - {lots:.2f} lot ({pos.units:,.0f} units)\n"
             f"{money_lines}"
             f"• Position value ≈ {fm(m['notional'])}; margin needed ≈ {fm(m['margin'])} at 1:{config.MARGIN_LEVERAGE} leverage (your broker decides)\n"

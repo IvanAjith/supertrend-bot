@@ -80,3 +80,10 @@ Power BI / Excel can read it straight from the raw GitHub URL of that file.
   "Match on TradingView" block (flip candle time + candle close) for that comparison.
 - `tradingview/supertrend_strategy.pine` — strategy. Create a new **strategy** in the Pine Editor, paste it,
   and the Strategy Tester shows profit, profit factor, drawdown and a monthly profit table.
+
+---
+## New forex bot (branch `forex-bot`)
+`forex_trading_bot/` holds the rebuilt analysis engine (multi-pair, trend-aligned entries, risk rules, journal, weekly review,
+backtest with this Supertrend strategy as a benchmark). Start with `forex_trading_bot/SUPERTREND_BOT_REVIEW.md`.
+Its workflows (`forex-bot.yml`, `forex-weekly-review.yml`) keep their own state on a `forex-data` branch and do not touch
+`paper_trades.json`. The live Supertrend bot on `main` is unchanged.

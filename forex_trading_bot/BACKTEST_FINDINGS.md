@@ -77,3 +77,32 @@ Sanity check: the daily-Donchian code makes +1.6R per trade on synthetic data th
 3. If you want to keep looking for an FX edge, the remaining honest options need different information, not different indicators: 5-10 years of history (Dukascopy export),
    interest-rate carry plus cross-sectional momentum on daily data, or event/news-driven models. Each is a larger project with a real chance of finding nothing.
 4. Apply the same test (random-entry baseline, out-of-sample, confidence interval) to the Indian options bot's journal before trusting its alerts.
+
+---
+# Round 2: EUR/USD + GBP/USD on 6.8 years (2020-01 to 2026-11), `research2.py` - run 30 Nov 2026
+
+Rules fixed before looking: develop on 2020-01..2023-06, untouched test 2023-07..2026-11. Pass = avg R > 0 in BOTH halves, test PF > 1.2, enough trades,
+clearly above random entries with the same exits and costs. Nine ideas tried (the earlier five plus H4 EMA cross with trailing stop, daily RSI(2) with the 200-day trend, monthly momentum).
+Caveat: EUR/USD and GBP/USD move together, so the trades are not independent and every confidence interval here is narrower than it should be.
+
+| Idea (ECN costs, avg R per trade) | development | test | verdict |
+|---|---|---|---|
+| H1 London-open breakout | -0.02 (706) | **+0.07** (647) [-0.01,+0.15], PF 1.16 | sign flips between halves; interval includes 0; closest to something |
+| H1 breakout | -0.05 | -0.01 | zero |
+| H1 trend pullback | -0.06 | -0.11 | negative, below random |
+| H4 breakout / pullback | -0.02 / -0.06 | -0.03 / -0.03 | zero |
+| H4 EMA20/50 cross, 3 ATR trailing stop (C7) | -0.02 | +0.03 [-0.11,+0.18] | zero (win rate 33%, big winners offset small losers) |
+| Daily RSI(2) + 200-day trend (C4) | +0.03 | +0.00 | zero, **with a 62-69% win rate** |
+| Daily Donchian 20/10 and 55/20 | -0.19 / -0.14 | -0.36 / -0.68 | clearly negative |
+| Monthly 6-month momentum (C1) | +0.31 | **-0.44** [-0.74,-0.13] | worked 2020-22, then flipped and lost |
+| Random entries, same exits | -0.01 | -0.06 | the benchmark |
+
+**Result: no idea passes.** Nothing is positive in both halves with a margin; the best (London breakout) is break-even-to-slightly-positive and the interval includes zero.
+Lessons worth keeping:
+* **Win rate is not edge.** Daily RSI(2) wins 62-69% of trades and earns exactly zero. A strategy can be "accurate" and not profitable.
+* **Regimes flip.** Momentum made +0.31R a month in 2020-22 and lost -0.44R in 2023-26. What looked like an edge in one period reversed in the next, which is exactly what out-of-sample testing is for.
+* **Costs decide the marginal cases.** ECN-level costs lifted London breakout from +0.02R to +0.07R in the test half. Your broker's real spread matters as much as the strategy.
+* On EUR/USD and GBP/USD alone, with 6.8 years of data, simple technical entry and exit rules do not show a reliable, repeatable edge.
+
+## What the live bot does now
+It runs the London-open breakout as a clearly labelled **forward test** (paper only). It is the least-bad candidate, not a validated one: the labelled alerts stay until a strategy passes this test.

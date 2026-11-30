@@ -84,11 +84,17 @@ def fmt_entry(pos, now: pd.Timestamp, why: list) -> str:
     word, dot = ("BUY", "🟢") if s > 0 else ("SELL", "🔴")
     r = pos.r_price
     lots = pos.units / 100_000
+    if pos.tp1_units == 0:
+        tp1_text = "move stop to entry (single 0.01 lot: nothing to sell, keep the whole trade)"
+    elif pos.tp1_units > 0:
+        tp1_text = f"close {pos.tp1_units / 100_000:.2f} of {lots:.2f} lots, move stop to entry"
+    else:
+        tp1_text = f"close {pos.params['tp1_frac']:.0%}, move stop to entry"
     return (f"🚨🚨 <b>ENTRY ALERT - {word} NOW</b> 🚨🚨\n"
             f"{dot} <b>{word} {p}</b> at {_px(p, pos.entry_mid)}\n"
             f"⏰ {now:%H:%M} UTC ({_ist(now)})\n\n"
             f"🛑 Stoploss: {_px(p, pos.sl_init)}  ({_pips(p, r):.1f} pips)\n"
-            f"🎯 Target 1: {_px(p, pos.tp1)}  (+{_pips(p, abs(pos.tp1 - pos.entry_mid)):.1f} pips) - close {pos.params['tp1_frac']:.0%}, move stop to entry\n"
+            f"🎯 Target 1: {_px(p, pos.tp1)}  (+{_pips(p, abs(pos.tp1 - pos.entry_mid)):.1f} pips) - {tp1_text}\n"
             f"🎯 Target 2: {_px(p, pos.tp2)}  (+{_pips(p, abs(pos.tp2 - pos.entry_mid)):.1f} pips) - the rest; stop trails {pos.params['trail_atr']:g} ATR behind\n\n"
             f"📦 Paper size {lots:.2f} lots ({pos.units:,.0f} units) | risk ${pos.risk_usd:,.0f} at the stop | "
             f"R:R to T2 = 1:{pos.params['tp2_r']:g}\n"
@@ -109,7 +115,14 @@ def fmt_fill(pos, fill) -> str:
     emo, name = LEVEL_TXT.get(fill.reason, ("•", fill.reason))
     p = pos.pair
     pips = _pips(p, (fill.price - pos.entry) * pos.side)
-    lines = [f"{emo} <b>{name}</b> - {p} {'LONG' if pos.side > 0 else 'SHORT'} at {_px(p, fill.price)}",
+    side = "LONG" if pos.side > 0 else "SHORT"
+    if fill.reason == "TP1" and fill.units == 0:
+        lines = [f"{emo} <b>Target 1 reached</b> - {p} {side} at {_px(p, fill.price)}",
+                 f"Now +{pips:.1f} pips. Nothing to sell (single 0.01 lot).",
+                 f"<b>Move your stop to break-even ({_px(p, pos.entry_mid)})</b>. The trade keeps running to Target 2 / trailing stop."]
+        lines.append(f"Still open: {pos.units_left / 100_000:.2f} lots, stop now {_px(p, pos.sl)}")
+        return "\n".join(lines)
+    lines = [f"{emo} <b>{name}</b> - {p} {side} at {_px(p, fill.price)}",
              f"This exit: {pips:+.1f} pips = ${fill.pnl:+,.2f}"]
     if fill.reason == "TP1":
         lines.append(f"Stop moved to break-even ({_px(p, pos.entry_mid)}). Remaining {pos.units_left / 100_000:.2f} lots run to Target 2 / trail.")
@@ -135,7 +148,7 @@ def fmt_trades(acct, prices: dict, rates: dict) -> str:
         tot += o + p.realized()
         lines.append(f"{'🟢' if p.side > 0 else '🔴'} {p.pair} {'LONG' if p.side > 0 else 'SHORT'} @ {_px(p.pair, p.entry_mid)} → {_px(p.pair, px)} | "
                      f"{_pips(p.pair, (px - p.entry_mid) * p.side):+.1f} pips | open ${o:+,.2f}"
-                     f"{' | booked $%+.2f' % p.realized() if p.fills else ''} | stop {_px(p.pair, p.sl)}{' (BE+)' if p.tp1_hit else ''}")
+                     f"{' | booked $%+.2f' % p.realized() if abs(p.realized()) > 0 else ''} | stop {_px(p.pair, p.sl)}{' (BE+)' if p.tp1_hit else ''}")
     lines.append(f"Net of open trades: ${tot:+,.2f}")
     return "\n".join(lines)
 

@@ -177,3 +177,17 @@ def test_supertrend_flip_matches_the_old_bots_math():
     d = S.supertrend_dir(h1)
     flips = d.diff().abs().eq(2).sum()
     assert 20 < flips < 200 and set(d.unique()) <= {-1, 1}
+
+
+def test_single_minimum_lot_is_never_split():
+    p = trade.make_position("t", "EURUSD", 1, "london_breakout", 80, "t0", 1.1000, 0.0011, 1.0, 300, 1.0)
+    assert p.units == 1000 and p.tp1_units == 0
+    f = p.on_bar("t1", 1.1000, 1.1020, 1.0999, 1.1018, 1.0, 0.25)
+    assert f[0].reason == "TP1" and f[0].units == 0 and p.units_left == 1000 and p.sl >= p.entry_mid
+    f = p.on_bar("t2", 1.1018, 1.1019, 1.0990, 1.0995, 1.0, 0.25)
+    assert p.status == "CLOSED" and f[0].units == 1000                   # whole lot leaves together
+
+
+def test_larger_position_sells_whole_lots_only():
+    p = trade.make_position("t", "EURUSD", 1, "london_breakout", 80, "t0", 1.1000, 0.0011, 1.0, 1000, 1.0)
+    assert p.units >= 2000 and p.tp1_units % 1000 == 0 and 0 < p.tp1_units < p.units

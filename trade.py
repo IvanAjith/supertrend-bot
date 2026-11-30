@@ -56,6 +56,7 @@ class Position:
     context: dict = field(default_factory=dict)
     alerted: bool = False
     closed_at: str = ""
+    tp1_units: float = -1.0   # units sold at Target 1 (0 = single minimum lot: nothing is sold, the stop just moves to break-even); -1 = use tp1_frac
 
     # --- helpers -----------------------------------------------------------------------------------
     @property
@@ -114,7 +115,13 @@ class Position:
         # 2) first target
         if not self.tp1_hit and s * (fav - self.tp1) >= 0:
             px = o if s * (o - self.tp1) >= 0 else self.tp1
-            out.append(self._fill("TP1", px, round(self.units * self.params["tp1_frac"], 8), False, q2usd, at))
+            u = self.tp1_units if self.tp1_units >= 0 else round(self.units * self.params["tp1_frac"], 8)
+            if u > 0:
+                out.append(self._fill("TP1", px, u, False, q2usd, at))
+            else:                                                    # a single minimum lot cannot be split: record the event only
+                fl = Fill("TP1", round(px, 6), 0.0, 0.0, at)
+                self.fills.append(fl)
+                out.append(fl)
             self.tp1_hit = True
             self.sl = self.entry_mid                                 # break-even
             self.best = self.tp1 if s > 0 else self.tp1
@@ -164,8 +171,14 @@ def make_position(pid, pair, side, strat, score, at, mid, atr, q2usd, equity, ri
         if units < step:                                   # below the smallest lot: take it only if not much over budget
             units = step if step * dist * q2usd <= config.MAX_OVERRISK_AT_MIN_LOT * risk_usd else 0.0
         risk_usd = units * dist * q2usd                    # the REAL risk of the rounded size
+    tp1_units = -1.0
+    if step:                                                       # exits must be placeable at the broker's lot step
+        if units >= 2 * step:
+            tp1_units = max(step, (units * params["tp1_frac"] // step) * step)
+        else:
+            tp1_units = 0.0
     return Position(
-        id=pid, pair=pair, side=side, strat=strat, score=round(float(score), 1), opened_at=at,
+        tp1_units=tp1_units, id=pid, pair=pair, side=side, strat=strat, score=round(float(score), 1), opened_at=at,
         entry=entry, entry_mid=mid, sl=sl, sl_init=sl,
         tp1=mid + side * params["tp1_r"] * r_price, tp2=mid + side * params["tp2_r"] * r_price,
         units=units, units_left=units, risk_usd=risk_usd, atr=atr, hs=hs, slip=slip, params=dict(params),

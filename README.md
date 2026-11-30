@@ -108,7 +108,7 @@ sample, lower the weight of the components that do not help (or drop the thresho
 |---|---|
 | Risk per trade | 1% of equity at the stop; **halved** while 5% below the equity peak |
 | Stop | 1.5-2 x ATR(14) on H1 (volatility-based, never fixed pips); the loss at the stop is the same dollar amount on every pair |
-| Break-even | after Target 1 (1R) the stop moves to entry and 50% is banked |
+| Break-even | after Target 1 (1R) the stop moves to entry and about half is banked, in whole 0.01-lot steps. A single 0.01 lot cannot be split, so then nothing is sold and only the stop moves |
 | Max open trades / total open risk | 4 / 3% of equity (trades already at break-even count 0) |
 | Currency exposure | at most 2 trades leaning the same way on one currency (e.g. never 3 short-USD trades: that is one bet) |
 | Daily / weekly loss limit | -3% / -6%: no new trades until the next day / week |

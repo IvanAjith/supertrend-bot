@@ -82,7 +82,8 @@ class TwelveDataProvider:
         if wait > 0:
             time.sleep(wait)
         self._last = time.time()
-        r = requests.get(self.URL.format(ep=ep), params={**params, "apikey": self.key}, timeout=25)
+        q = dict(params) if self.key == "proxy-injected" else {**params, "apikey": self.key}   # sandbox: the proxy adds the key header
+        r = requests.get(self.URL.format(ep=ep), params=q, timeout=25)
         r.raise_for_status()
         j = r.json()
         if isinstance(j, dict) and j.get("status") == "error":

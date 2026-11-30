@@ -169,3 +169,11 @@ Run locally: `python main.py --once` (Yahoo data) or `python main.py --replay 10
 - `account.py` paper account and risk rules - `backtest.py` portfolio backtest and comparison report - `live.py` one live cycle -
 `main.py` CLI / replay - `telegram_notifier.py` - `journal.py` - `weekly_review.py` - `data.py` Yahoo / CSV / synthetic providers -
 `indicators.py` - `SUPERTREND_BOT_REVIEW.md` (why the old bot lost and what changed) - `tests/` - `.github/workflows/` - `news_events.csv`
+
+
+## Speed: how fast a call reaches you (read this)
+* **GitHub's own 15-minute schedule is unreliable** - on 30 Nov 2026 it never fired once in 2 hours for this repo. The bot therefore needs an OUTSIDE TIMER that starts it every 5 minutes (the old Supertrend bot used one; it must be re-pointed).
+* **cron-job.org setup:** open your existing job (or create one) -> URL `https://api.github.com/repos/IvanAjith/supertrend-bot/actions/workflows/forex-bot.yml/dispatches`, method POST, headers `Authorization: Bearer <your GitHub token>`, `Accept: application/vnd.github+json`, body `{"ref":"main"}`, schedule every 5 minutes. (If you used the old URL ending in `bot.yml`, just change it to `forex-bot.yml`; the same token works.)
+* **What a run does now:** one run lasts up to ~4.5 minutes. Around each hourly candle close it waits for the candle and asks for it every 20 seconds, so a signal reaches Telegram about a minute after the candle closes. While a real trade is open it checks the live price against your stop and targets every ~2.5 minutes (messages are not 15 minutes late, and stops/targets are also checked against every 15-minute candle, so nothing between checks is missed).
+* **Late signals:** if a run is late, the signal is still sent for up to 2 hours as long as price has not moved more than 0.5 ATR, and the alert says how late it is. Otherwise you get a "MISSED CALL" message and the signal is tracked silently, so the journal shows what lateness costs.
+* **Best protection against any delay:** put the stop and targets in as orders at your broker when you enter, so the broker, not Telegram, closes the trade.

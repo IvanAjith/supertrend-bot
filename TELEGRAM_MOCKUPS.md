@@ -292,3 +292,39 @@ Studies are saved every day; the Friday review looks for patterns across them be
 ✅ Nothing proven yet (needs 8+ breakouts per group).
 ⚠️ No avoidable pattern proven yet.
 ```
+
+## LATE ALERT (the run was 40 minutes late but price had not run: still sent, and says so)
+
+```
+🟩🟩🟩 BUY SIGNAL 🟩🟩🟩
+🟢 BUY EURUSD at 1.09100   ⏰ 08:40 UTC (2:10 PM IST)
+⏱ The signal candle closed at 08:00 UTC; this alert is 40 min later. Signal price 1.09060, price now 1.09100: the levels below are from the price now.
+
+<pre>TARGET 2    1.09512   +41.2 pips   +₹1,089
+TARGET 1    1.09265   +16.5 pips     +₹436
+ENTRY       1.09100                       
+STOPLOSS    1.08935   -16.5 pips     -₹470</pre>
+Ladder amounts = the whole position closed at that level; the partial exit at Target 1 is explained below.
+💰 In money - 0.03 lot (3,000 units)
+• Max loss at the stop ≈ ₹470 ($5.34) (costs included)
+• At Target 1: bank ≈ +₹145 ($1.65) (the 0.01 lot you close) = your MINIMUM profit once Target 1 is reached
+• At Target 2: the rest closes, total ≈ +₹871 ($9.90) = your MAXIMUM profit
+• Position value ≈ ₹288,024 ($3,273.00); margin needed ≈ ₹9,601 ($109.10) at 1:30 leverage (your broker decides)
+• At Target 1: close 0.01 of 0.03 lots and move the stop to entry; from then your worst case is the ≈ +₹145 ($1.65) you banked
+• After Target 2 or a stop the trade is done; nothing is held over the weekend
+
+📊 Score 78/100 | strategy: london breakout
+💡 Why: H4 trend up, daily trend up; first close beyond the Asian-session range high; ADX 27
+
+Score = how many conditions line up, not a win probability.
+
+🧪 EXPERIMENTAL - this strategy has not passed the out-of-sample test (about break-even in the backtest). Paper trading / forward test only: do not risk real money on it yet.
+```
+
+## MISSED CALL (too late or price already ran: not entered, tracked silently)
+
+```
+⏱ MISSED CALL - EURUSD BUY (score 78, london breakout)
+The signal from the 08:00 UTC candle was found too late to take: price has already moved 0.8 ATR.
+Signal price 1.09060 → now 1.09900. Not entered; it is tracked silently so the journal shows what lateness costs.
+```

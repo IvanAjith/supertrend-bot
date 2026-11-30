@@ -22,8 +22,6 @@ import daily_journal as DJ
 from account import Account, quote_to_usd
 from trade import make_position
 
-MAX_SIGNAL_AGE_MIN = 45        # a signal older than this (late run) is not traded: the entry price would no longer match
-MAX_DRIFT_ATR = 0.5            # ... nor when price has already moved this far (in ATR) from the signal candle's close
 
 
 HEARTBEAT_KEYS = ("last_run", "seen")      # change every run: kept out of state.json so Git only sees real changes
@@ -85,7 +83,7 @@ def fetch_all(provider, pairs, now, need_h1=True, m15_pairs=None):
 
 
 def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=T.send, journal_dir: str = None,
-             pairs=None, get_commands=T.get_commands, verbose=True) -> dict:
+             pairs=None, get_commands=T.get_commands, verbose=True, quick: bool = False) -> dict:
     now = (now or pd.Timestamp.now(tz="UTC")).floor("s")
     state_path = state_path or os.path.join(config.STATE_DIR, "state.json")
     journal_dir = journal_dir or config.JOURNAL_DIR
@@ -110,10 +108,12 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
 
     metered = getattr(provider, "metered", False)
     this_hour = now.strftime("%Y-%m-%d %H")
-    need_h1 = (not metered) or (now.minute < 30 and st.get("h1_hour") != this_hour)
+    need_h1 = False if quick else ((not metered) or (now.minute < 30 and st.get("h1_hour") != this_hour))
     m15_pairs = None
     if metered:
-        open_pairs = {p.pair for p in acct.open}
+        # 15-minute candles only for pairs whose open trade has a newly closed candle to process (about every 15 minutes), never in a quick pass
+        last_closed = now.floor("15min") - pd.Timedelta(minutes=15)
+        open_pairs = set() if quick else {p.pair for p in acct.open if last_closed > pd.Timestamp(p.last_bar or p.opened_at)}
         m15_pairs = set(open_pairs) | {c for p in open_pairs for c in conversion_pairs(p)}
     data, failed, tried = fetch_all(provider, pairs, now, need_h1, m15_pairs)
     if tried and len(failed) > tried // 2:
@@ -182,6 +182,17 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
         elif pos.status == "OPEN":
             dirty = True        # last_bar moved
 
+    if hasattr(provider, "price"):                       # intrabar: stops and targets against the live price, so T1/T2/stop messages are not 15 minutes late
+        for pos in [x for x in acct.open if not x.shadow and x.status == "OPEN"]:
+            try:
+                lp = float(provider.price(pos.pair))
+            except Exception:
+                continue
+            prices[pos.pair] = rates[pos.pair] = lp
+            fills = pos.on_bar(str(now), lp, lp, lp, lp, quote_to_usd(pos.pair, rates), 0.0)
+            if fills:
+                book(pos, fills)
+
     # --- 2) look for new signals on the last closed H1 candle --------------------------------------------
     news = S.load_news()
     cands = []
@@ -216,19 +227,26 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
             day["skipped"]["gate: " + why] = day["skipped"].get("gate: " + why, 0) + 1
             continue
         age = (now - close_time).total_seconds() / 60
-        if age > MAX_SIGNAL_AGE_MIN:
-            day["skipped"]["stale signal (late run)"] = day["skipped"].get("stale signal (late run)", 0) + 1
-            continue
-        mid = prices.get(p, float(row["close"]))
+        sig_close, atr_v, side_ = float(row["close"]), float(row["atr"]), int(sg["dir"])
+        mid = prices.get(p, sig_close)
         if hasattr(provider, "price"):                       # metered feed: one extra request, only for a real candidate
             try:
                 mid = rates[p] = prices[p] = float(provider.price(p))
             except Exception:
                 pass
-        if abs(mid - float(row["close"])) > MAX_DRIFT_ATR * float(row["atr"]):
-            day["skipped"]["price already moved"] = day["skipped"].get("price already moved", 0) + 1
+        too_late = age > config.MAX_SIGNAL_AGE_MIN
+        moved = abs(mid - sig_close) > config.MAX_DRIFT_ATR * atr_v
+        ctx0 = {**S.context_from_row(row, p, params), "n_agree": int(sg["n_agree"]), "signal_time": str(close_time), "signal_close": sig_close,
+                "late_min": round(age)}
+        if too_late or moved:
+            why_m = f"the signal is {age:.0f} minutes old" if too_late else f"price has already moved {abs(mid - sig_close) / atr_v:.1f} ATR"
+            day["skipped"]["missed (" + ("late" if too_late else "price ran") + ")"] = day["skipped"].get("missed (" + ("late" if too_late else "price ran") + ")", 0) + 1
+            if float(sg["score"]) >= config.ALERT_SCORE:
+                notify(T.fmt_missed(p, side_, sg["strat"], float(sg["score"]), close_time, sig_close, mid, why_m, now))
+            cands.append({"pair": p, "ts": str(ts), "dir": side_, "strat": sg["strat"], "score": float(sg["score"]), "atr": atr_v, "mid": sig_close,
+                          "ctx": ctx0, "why": S.explain(row, sg["strat"], side_), "missed": "missed: " + why_m})
             continue
-        ctx = {**S.context_from_row(row, p, params), "n_agree": int(sg["n_agree"])}
+        ctx = ctx0
         cands.append({"pair": p, "ts": str(ts), "dir": int(sg["dir"]), "strat": sg["strat"], "score": float(sg["score"]),
                       "atr": float(row["atr"]), "mid": mid, "ctx": ctx, "why": S.explain(row, sg["strat"], int(sg["dir"]))})
     cands.sort(key=lambda c: -c["score"])
@@ -241,8 +259,8 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
         if q <= 0:
             continue
         last_m15 = now.floor("15min") - pd.Timedelta(minutes=15)      # candles after this one belong to the trade
-        real = c["score"] >= config.ALERT_SCORE
-        block = ""
+        real = c["score"] >= config.ALERT_SCORE and not c.get("missed")
+        block = c.get("missed", "")
         if real:
             if alerts >= config.MAX_ALERTS_PER_RUN:
                 block = "alert cap per run"
@@ -265,7 +283,7 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
         # not a real trade: heads-up (65-70) and/or silent shadow trade for the journal
         if real and block:
             day["skipped"][block] = day["skipped"].get(block, 0) + 1
-        if config.WATCH_SCORE <= c["score"] < config.ALERT_SCORE and p not in st["heads_up"].get(today, []) \
+        if config.WATCH_SCORE <= c["score"] < config.ALERT_SCORE and not c.get("missed") and p not in st["heads_up"].get(today, []) \
                 and not any(x.pair == p and not x.shadow for x in acct.open):
             notify(T.fmt_watch(p, side, c["score"], c["strat"], c["why"]))
             st["heads_up"].setdefault(today, []).append(p)
@@ -281,8 +299,13 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
                 pos.last_bar = str(last_m15)
                 acct.open.append(pos)
                 events["shadow"] += 1
+    h1_fresh = True
     if need_h1 and tried and data and all("h1" in d for d in data.values()) and not failed:
-        st["h1_hour"], dirty = this_hour, True
+        expected = now.floor("h") - pd.Timedelta(hours=1)           # the candle that just closed
+        tradeable = now.dayofweek in (1, 2, 3) or (now.dayofweek == 0 and now.hour >= 2) or (now.dayofweek == 4 and now.hour < 21)
+        h1_fresh = (not tradeable) or all(d["h1"].index[-1] >= expected for d in data.values())
+        if h1_fresh:                                                  # only when the new candle is really there; otherwise try again on the next pass
+            st["h1_hour"], dirty = this_hour, True
     st["heads_up"] = {k: v for k, v in st["heads_up"].items() if k >= (now - pd.Timedelta(days=3)).strftime("%Y-%m-%d")}
 
     # --- 2b) market pulse: what the chart looks like, a few times a day
@@ -367,4 +390,5 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
     st["account"] = acct.to_dict()
     st["last_run"] = str(now)
     save_state(state_path, st, dirty)
-    return {"dirty": dirty, "events": events, "equity": acct.equity, "open": len(acct.real_open()), "account": acct}
+    return {"dirty": dirty, "events": events, "equity": acct.equity, "open": len(acct.real_open()), "account": acct,
+            "real_open": len(acct.real_open()), "h1_fresh": h1_fresh}

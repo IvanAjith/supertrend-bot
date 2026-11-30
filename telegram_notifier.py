@@ -127,8 +127,14 @@ def fmt_entry(pos, now: pd.Timestamp, why: list) -> str:
         t1_rule = f"At Target 1: close {pos.params['tp1_frac']:.0%}, move the stop to entry"
         money_lines = (f"• Max loss at the stop ≈ {fm(m['stop_usd'])} (costs included)\n"
                        f"• Target 1 ≈ +{fm(m['t1_usd'])}   |   Target 2 (maximum) ≈ +{fm(m['t2_usd'])}\n")
+    late = (pos.context or {}).get("late_min", 0)
+    late_line = ""
+    if late and late >= config.LATE_NOTE_MIN:
+        late_line = (f"⏱ <i>The signal candle closed at {pd.Timestamp((pos.context or {}).get('signal_time')):%H:%M} UTC; this alert is {late:.0f} min later. "
+                     f"Signal price {_px(p, (pos.context or {}).get('signal_close', pos.entry_mid))}, price now {_px(p, pos.entry_mid)}: the levels below are from the price now.</i>\n\n")
     return (f"{banner}\n"
-            f"{'🟢' if s > 0 else '🔴'} <b>{word} {p}</b> at {_px(p, pos.entry_mid)}   ⏰ {now:%H:%M} UTC ({_ist(now)})\n\n"
+            f"{'🟢' if s > 0 else '🔴'} <b>{word} {p}</b> at {_px(p, pos.entry_mid)}   ⏰ {now:%H:%M} UTC ({_ist(now)})\n"
+            f"{late_line if late_line else chr(10)}"
             f"<pre>{ladder}</pre>\n"
             + ("<i>Ladder amounts = the whole position closed at that level; the partial exit at Target 1 is explained below.</i>\n" if pos.tp1_units > 0 else "") +
             f"💰 <b>In money</b> - {lots:.2f} lot ({pos.units:,.0f} units)\n"
@@ -141,6 +147,13 @@ def fmt_entry(pos, now: pd.Timestamp, why: list) -> str:
             f"<i>Score = how many conditions line up, not a win probability.</i>"
             + ("" if config.VALIDATED else "\n\n🧪 <b>EXPERIMENTAL</b> - this strategy has not passed the out-of-sample test (about break-even in the backtest). "
                "Paper trading / forward test only: do not risk real money on it yet."))
+
+
+def fmt_missed(pair, side, strat, score, sig_time, sig_price, now_price, why, now) -> str:
+    word = "BUY" if side > 0 else "SELL"
+    return (f"⏱ <b>MISSED CALL - {pair} {word}</b> (score {score:.0f}, {strat.replace('_', ' ')})\n"
+            f"The signal from the {sig_time:%H:%M} UTC candle was found too late to take: {why}.\n"
+            f"Signal price {_px(pair, sig_price)} → now {_px(pair, now_price)}. Not entered; it is tracked silently so the journal shows what lateness costs.")
 
 
 def fmt_watch(pair, side, score, strat, why) -> str:

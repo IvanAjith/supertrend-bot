@@ -124,3 +124,13 @@ NEAR_TRIGGER_ATR = 0.3          # "approaching the London-breakout trigger" aler
 
 # The intraday paper account is YOUR capital (it used to be the old bot's $300): 1% risk per trade is then 1% of Rs 50,000.
 START_EQUITY = BASKET_CAPITAL_INR / INR_PER_USD
+
+# ---------------------------------------------------------------------------
+# Speed: how fast a call reaches you
+# ---------------------------------------------------------------------------
+MAX_SIGNAL_AGE_MIN = 120          # a signal found later than this after its candle closed is NOT traded (reported as missed instead)
+MAX_DRIFT_ATR = 0.5               # ... nor when price has already moved this far (in ATR) from the signal candle's close
+LATE_NOTE_MIN = 5                 # alerts that are later than this say so
+WATCH_MAX_SECONDS = 280           # one workflow run keeps watching this long (an outside timer starts a run every 5 minutes)
+TURN_POLL_SECONDS = 20            # around each hourly candle close: ask for the new candle this often until it is there
+POSITION_POLL_SECONDS = 150       # while a real trade is open: check the live price against stop and targets this often

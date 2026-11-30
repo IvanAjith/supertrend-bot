@@ -48,9 +48,41 @@ def replay(provider, days: int, pairs, quiet=False):
     return tmp, sent, res
 
 
+def next_poll_seconds(now, info: dict, elapsed: float):
+    """Seconds to wait before the next pass in this run, or None to stop. Pure function (tested)."""
+    left = config.WATCH_MAX_SECONDS - elapsed
+    if left <= 5:
+        return None
+    m = now.minute
+    if now.dayofweek < 5 and m >= 58:                                   # about to close an hourly candle: wait for it, then poll until it is there
+        s = (60 - m) * 60 - now.second + 8
+        if s <= left:
+            return s
+    if (m >= 58 or m <= 6) and now.dayofweek < 5 and not info.get("h1_fresh", True):
+        return min(config.TURN_POLL_SECONDS, left)
+    if info.get("real_open", 0) > 0:
+        return min(config.POSITION_POLL_SECONDS, left)
+    return None
+
+
+def watch(prov, pairs, state_path):
+    """One workflow run: a full pass, then quick passes while there is something to watch (candle close, open trades)."""
+    import time
+    t0, info, first = time.time(), {}, True
+    while True:
+        now = pd.Timestamp.now(tz="UTC")
+        info = live.run_once(prov, now=now, state_path=state_path, pairs=pairs, quick=(not first) and info.get("h1_fresh", True))
+        first = False
+        wait = next_poll_seconds(pd.Timestamp.now(tz="UTC"), info, time.time() - t0)
+        if wait is None:
+            return info
+        time.sleep(wait)
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--once", action="store_true")
+    ap.add_argument("--watch", action="store_true", help="with --once: keep watching for up to WATCH_MAX_SECONDS (candle close, open trades)")
     ap.add_argument("--replay", type=int, default=0, help="days to replay")
     ap.add_argument("--mock", action="store_true")
     ap.add_argument("--provider", default="auto", choices=["auto", "twelvedata", "yahoo", "csv", "mock"])
@@ -62,7 +94,7 @@ def main(argv=None):
     if a.replay:
         replay(prov, a.replay, pairs)
     elif a.once:
-        r = live.run_once(prov, state_path=a.state, pairs=pairs)
+        r = watch(prov, pairs, a.state) if a.watch else live.run_once(prov, state_path=a.state, pairs=pairs)
         print({k: v for k, v in r.items() if k != "account"})
     else:
         ap.print_help()

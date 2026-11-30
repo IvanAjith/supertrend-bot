@@ -89,7 +89,7 @@ def render(f: dict, d: dict) -> str:
            f"- Opened {f['opened'][:16]} UTC, held {f['hours']:.1f} h, exit via **{f['exit']}**; best +{f['mfe_R']:.2f}R, worst -{f['mae_R']:.2f}R; "
            f"Target 1 {'reached' if f['tp1_hit'] else 'not reached'}",
            f"- Why taken (score {f['score']:.0f}): {'; '.join(f['reasons']) or 'n/a'}",
-           f"- Context: ADX {f['ctx'].get('adx')}, RSI {f['ctx'].get('rsi14')}, ATR ratio {f['ctx'].get('atr_ratio')}, H4 {f['ctx'].get('h4dir'):+d}, D1 {f['ctx'].get('d1dir'):+d}, hour {f['ctx'].get('hour')} UTC"]
+           f"- Context: ADX {f['ctx'].get('adx')}, RSI {f['ctx'].get('rsi14')}, ATR ratio {f['ctx'].get('atr_ratio')}, H4 {int(f['ctx'].get('h4dir') or 0):+d}, D1 {int(f['ctx'].get('d1dir') or 0):+d}, hour {f['ctx'].get('hour')} UTC"]
     if f["blocked_by"]:
         out.append(f"- Not taken for real because: {f['blocked_by']} (tracked silently)")
     if d["good"]:

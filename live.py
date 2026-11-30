@@ -91,9 +91,11 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
     journal_dir = journal_dir or config.JOURNAL_DIR
     pairs = pairs or list(config.PAIRS)
     st = load_state(state_path)
+    acct_reset = False
     acct = Account.from_dict(st["account"]) if "account" in st else Account()
     if not acct.open and not acct.closed and abs(acct.start_equity - config.START_EQUITY) > 1e-6:
         acct = Account()                       # capital setting changed before any trade existed: start the paper account from the new capital
+        acct_reset = True
     st.setdefault("acted", {}); st.setdefault("seen", {}); st.setdefault("heads_up", {}); st.setdefault("uid", 0)
     st.setdefault("cmd_offset", 0)
     today = now.strftime("%Y-%m-%d")
@@ -102,7 +104,7 @@ def run_once(provider, now: pd.Timestamp = None, state_path: str = None, notify=
         day = {"date": today, "signals": 0, "skipped": {}}
     st["day"] = day
     acct.roll(now)
-    dirty = False
+    dirty = acct_reset
     log = (lambda *a: print(f"[{now:%m-%d %H:%M}]", *a)) if verbose else (lambda *a: None)
     events = {"entries": 0, "fills": 0, "shadow": 0, "alerts": 0}
 

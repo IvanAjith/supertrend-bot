@@ -40,3 +40,40 @@ That is also what the academic and broker-statistics literature suggests for ret
 | E4 | Longer history (5-10 years) if you can export it | 2 years is too short to separate a small edge from luck |
 
 A strategy must pass the same rule (OOS avg R > 0, PF > 1.2, 100+ trades, beats random) to go live. If none does, paper-trade only for learning.
+
+---
+# Follow-up: experiments E1-E3 on the real data (run 30 Nov 2026, `research.py`)
+
+Same 10 pairs and 2024-08 to 2026-11 candles, no parameter tuning, one trade per pair at a time, results in R with a 95% bootstrap interval
+(if the interval includes 0, the result cannot be told from luck). Each experiment is compared with random entries using the same exits and costs.
+Sanity check: the daily-Donchian code makes +1.6R per trade on synthetic data that contains trends (random entries +0.4R), so it is not broken.
+
+## Result: nothing beats random entries on any timeframe, with conservative or realistic costs
+
+| Experiment (all pairs, all dates) | trades | avg R [95% CI] | PF | random entries, same exits |
+|---|---|---|---|---|
+| H1 trend_pullback | 4159 | -0.19 [-0.21,-0.16] | 0.65 | -0.13 |
+| H1 breakout | 1181 | -0.11 [-0.17,-0.05] | 0.78 | -0.13 |
+| H1 london_breakout | 2054 | -0.08 [-0.13,-0.04] | 0.84 | -0.13 |
+| H4 trend_pullback | 1340 | -0.12 [-0.16,-0.06] | 0.76 | -0.07 |
+| H4 breakout | 403 | -0.05 [-0.14,+0.05] | 0.89 | -0.07 |
+| Daily Donchian 55/20 | 92 | -0.56 [-0.76,-0.32] | 0.28 | -0.31 |
+| Daily Donchian 20/10 | 172 | -0.25 [-0.41,-0.07] | 0.57 | -0.13 |
+| ECN costs: H1 london_breakout | 2054 | -0.03 [-0.08,+0.01] | 0.94 | -0.08 |
+| ECN costs: H4 breakout | 403 | -0.02 [-0.11,+0.07] | 0.95 | -0.07 (conservative) |
+
+## What it means
+* **E1 (H4):** wider stops cut the cost drag (random entries: -0.13R on H1 vs -0.07R on H4) but the signals still do not beat random. H4 breakout is the closest to zero (-0.05R, interval includes 0).
+* **E2 (daily trend following):** losing, and worse than random out of sample (0 winners in 32 trades). 2025-26 was a year of failed breakouts: only 12-22 daily 55-day-breakout days a year on EUR/USD and GBP/USD.
+  Only 92-172 trades: weak power, and two years cannot judge a trend-following system that needs long trends. A 10-year test would be the fair one.
+* **E3 (ECN costs):** realistic spreads roughly halve the cost drag for everyone. London breakout and H4 breakout reach about -0.03R and -0.02R: break-even, not profit.
+  A strategy that is break-even before brokerage commissions, swaps and real-world slippage does not make money.
+* **Conclusion:** on 2.2 years of data, simple technical entry rules on liquid FX pairs are statistically indistinguishable from random entries minus costs.
+  That does not prove no edge exists anywhere, only that none of these (and not the old Supertrend either) shows one that you could act on.
+
+## Recommendation
+1. Do not send trade "calls" from any of these strategies, and do not merge `forex-bot` into `main` for live alerts.
+2. Keep the bot as a **paper-trading lab** only if you want to keep learning: the infrastructure (data, risk rules, journal, review) works and is reusable.
+3. If you want to keep looking for an FX edge, the remaining honest options need different information, not different indicators: 5-10 years of history (Dukascopy export),
+   interest-rate carry plus cross-sectional momentum on daily data, or event/news-driven models. Each is a larger project with a real chance of finding nothing.
+4. Apply the same test (random-entry baseline, out-of-sample, confidence interval) to the Indian options bot's journal before trusting its alerts.

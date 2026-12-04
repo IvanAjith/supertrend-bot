@@ -2,7 +2,7 @@
  "account": {
   "breakers": 0,
   "closed": [],
-  "day_key": "2026-12-03",
+  "day_key": "2026-12-04",
   "day_start": 568.1818181818181,
   "equity": 568.1818181818181,
   "last_close": {},
@@ -17,11 +17,11 @@
  "acted": {},
  "cmd_offset": 0,
  "day": {
-  "date": "2026-12-03",
+  "date": "2026-12-04",
   "signals": 0,
   "skipped": {}
  },
- "h1_hour": "2026-12-03 23",
+ "h1_hour": "2026-12-04 00",
  "heads_up": {},
  "online_day": "2026-12-03",
  "pulses": [
@@ -39,8 +39,8 @@
   "2026-12-03-15"
  ],
  "rates": {
-  "EURUSD": 1.08177,
-  "GBPUSD": 1.29732
+  "EURUSD": 1.08125,
+  "GBPUSD": 1.29653
  },
  "summary_day": "2026-12-03",
  "uid": 0

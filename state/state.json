@@ -1,18 +1,12 @@
 {
  "account": {
   "breakers": 0,
-  "closed": [],
-  "day_key": "2026-12-04",
-  "day_start": 568.1818181818181,
-  "equity": 569.92,
-  "last_close": {},
-  "loss_streak": 0,
-  "open": [
+  "closed": [
    {
     "alerted": true,
     "atr": 0.0011988571850684426,
     "best": 1.2919,
-    "closed_at": "",
+    "closed_at": "2026-12-04 11:24:36+00:00",
     "context": {
      "adx": 32.0,
      "atr_ratio": 1.03,
@@ -37,12 +31,19 @@
       "price": 1.2921,
       "reason": "TP1",
       "units": 1000
+     },
+     {
+      "at": "2026-12-04 11:24:36+00:00",
+      "pnl": -0.3,
+      "price": 1.29414,
+      "reason": "BE",
+      "units": 1000.0
      }
     ],
-    "hours_held": 3.0,
+    "hours_held": 3.25,
     "hs": 6e-05,
     "id": "F1",
-    "last_bar": "2026-12-04 10:45:00+00:00",
+    "last_bar": "2026-12-04 11:00:00+00:00",
     "mae_r": 0.8118843057004989,
     "mfe_r": 1.1288528360082015,
     "opened_at": "2026-12-04 08:01:28+00:00",
@@ -69,16 +70,24 @@
     "sl": 1.29393,
     "sl_init": 1.2957282857776027,
     "slip": 3e-05,
-    "status": "OPEN",
+    "status": "CLOSED",
     "strat": "london_breakout",
     "tp1": 1.2921317142223974,
     "tp1_hit": true,
     "tp1_units": 1000,
     "tp2": 1.2894342855559933,
     "units": 2000.0,
-    "units_left": 1000.0
+    "units_left": 0.0
    }
   ],
+  "day_key": "2026-12-04",
+  "day_start": 568.1818181818181,
+  "equity": 569.62,
+  "last_close": {
+   "GBPUSD": "2026-12-04 11:24:36+00:00"
+  },
+  "loss_streak": 0,
+  "open": [],
   "paused_until": "",
   "peak": 569.92,
   "start_equity": 568.1818181818181,
@@ -113,7 +122,7 @@
  ],
  "rates": {
   "EURUSD": 1.07947,
-  "GBPUSD": 1.29314
+  "GBPUSD": 1.29359
  },
  "summary_day": "2026-12-03",
  "uid": 1

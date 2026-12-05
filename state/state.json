@@ -80,8 +80,8 @@
     "units_left": 0.0
    }
   ],
-  "day_key": "2026-12-04",
-  "day_start": 568.1818181818181,
+  "day_key": "2026-12-05",
+  "day_start": 569.62,
   "equity": 569.62,
   "last_close": {
    "GBPUSD": "2026-12-04 11:24:36+00:00"
@@ -99,11 +99,11 @@
  },
  "cmd_offset": 419874251,
  "day": {
-  "date": "2026-12-04",
-  "signals": 1,
+  "date": "2026-12-05",
+  "signals": 0,
   "skipped": {}
  },
- "h1_hour": "2026-12-04 23",
+ "h1_hour": "2026-12-05 00",
  "heads_up": {},
  "online_day": "2026-12-04",
  "pulses": [
@@ -121,8 +121,8 @@
   "2026-12-04-15"
  ],
  "rates": {
-  "EURUSD": 1.08299,
-  "GBPUSD": 1.29904
+  "EURUSD": 1.08301,
+  "GBPUSD": 1.299
  },
  "summary_day": "2026-12-04",
  "uid": 1

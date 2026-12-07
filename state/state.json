@@ -103,7 +103,7 @@
   "signals": 0,
   "skipped": {}
  },
- "h1_hour": "2026-12-07 19",
+ "h1_hour": "2026-12-07 20",
  "heads_up": {},
  "online_day": "2026-12-07",
  "pulses": [
@@ -121,8 +121,8 @@
   "2026-12-07-15"
  ],
  "rates": {
-  "EURUSD": 1.08741,
-  "GBPUSD": 1.29999
+  "EURUSD": 1.08724,
+  "GBPUSD": 1.29973
  },
  "summary_day": "2026-12-04",
  "uid": 1

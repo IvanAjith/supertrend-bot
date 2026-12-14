@@ -242,7 +242,70 @@
    "GBPUSD": "2026-12-10 14:38:29+00:00"
   },
   "loss_streak": 0,
-  "open": [],
+  "open": [
+   {
+    "alerted": true,
+    "atr": 0.0012128130231986332,
+    "best": 1.28934,
+    "closed_at": "",
+    "context": {
+     "adx": 52.7,
+     "atr_ratio": 0.87,
+     "cost_to_stop": 0.099,
+     "d1dir": -1,
+     "dow": 0,
+     "h4dir": -1,
+     "hour": 7,
+     "late_min": 2,
+     "n_agree": 1,
+     "rsi14": 27.8,
+     "signal_close": 1.28929,
+     "signal_time": "2026-12-14 08:00:00+00:00",
+     "stretch_atr": 2.04
+    },
+    "entry": 1.28925,
+    "entry_mid": 1.28934,
+    "fills": [],
+    "hours_held": 0.0,
+    "hs": 6e-05,
+    "id": "F4",
+    "last_bar": "2026-12-14 07:45:00+00:00",
+    "mae_r": 0.0,
+    "mfe_r": 0.0,
+    "opened_at": "2026-12-14 08:01:38+00:00",
+    "pair": "GBPUSD",
+    "params": {
+     "max_bars": 36,
+     "sl_atr": 1.5,
+     "tp1_frac": 0.5,
+     "tp1_r": 1.0,
+     "tp2_r": 2.5,
+     "trail_atr": 2.0
+    },
+    "q2usd": 1.0,
+    "reasons": [
+     "H4 trend down (EMA50 vs EMA200), daily trend down",
+     "first close beyond the Asian-session range low during the London open",
+     "ADX 53 (trending)",
+     "London session"
+    ],
+    "risk_usd": 3.9384390695956695,
+    "score": 90.0,
+    "shadow": false,
+    "side": -1,
+    "sl": 1.2911592195347978,
+    "sl_init": 1.2911592195347978,
+    "slip": 3e-05,
+    "status": "OPEN",
+    "strat": "london_breakout",
+    "tp1": 1.287520780465202,
+    "tp1_hit": false,
+    "tp1_units": 1000,
+    "tp2": 1.284791951163005,
+    "units": 2000.0,
+    "units_left": 2000.0
+   }
+  ],
   "paused_until": "",
   "peak": 579.06,
   "start_equity": 568.1818181818181,
@@ -250,16 +313,18 @@
   "week_start": 579.06
  },
  "acted": {
-  "EURUSD": "2026-12-08 08:00:00+00:00",
-  "GBPUSD": "2026-12-10 08:00:00+00:00"
+  "EURUSD": "2026-12-14 07:00:00+00:00",
+  "GBPUSD": "2026-12-14 07:00:00+00:00"
  },
  "cmd_offset": 419874254,
  "day": {
   "date": "2026-12-14",
-  "signals": 0,
-  "skipped": {}
+  "signals": 2,
+  "skipped": {
+   "gate: spread too large for this stop": 1
+  }
  },
- "h1_hour": "2026-12-14 07",
+ "h1_hour": "2026-12-14 08",
  "heads_up": {},
  "near": {
   "2026-12-09": [
@@ -285,9 +350,9 @@
   "2026-12-14-06"
  ],
  "rates": {
-  "EURUSD": 1.07819,
-  "GBPUSD": 1.29156
+  "EURUSD": 1.07676,
+  "GBPUSD": 1.28934
  },
  "summary_day": "2026-12-11",
- "uid": 3
+ "uid": 4
 }

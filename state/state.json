@@ -338,7 +338,7 @@
    "gate: spread too large for this stop": 1
   }
  },
- "h1_hour": "2026-12-14 22",
+ "h1_hour": "2026-12-14 23",
  "heads_up": {},
  "near": {
   "2026-12-09": [
@@ -364,8 +364,8 @@
   "2026-12-14-15"
  ],
  "rates": {
-  "EURUSD": 1.07433,
-  "GBPUSD": 1.28489
+  "EURUSD": 1.07423,
+  "GBPUSD": 1.28508
  },
  "summary_day": "2026-12-14",
  "uid": 4

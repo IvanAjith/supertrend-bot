@@ -344,10 +344,10 @@
     "entry": 1.27762,
     "entry_mid": 1.27771,
     "fills": [],
-    "hours_held": 0.75,
+    "hours_held": 1.0,
     "hs": 6e-05,
     "id": "S5",
-    "last_bar": "2026-12-16 08:30:00+00:00",
+    "last_bar": "2026-12-16 08:45:00+00:00",
     "mae_r": 0.3803657931102261,
     "mfe_r": 0.4535130610159764,
     "opened_at": "2026-12-16 08:01:33+00:00",
@@ -382,6 +382,68 @@
     "tp2": 1.2725833560290607,
     "units": 2000.0,
     "units_left": 2000.0
+   },
+   {
+    "alerted": true,
+    "atr": 0.0010711389550024672,
+    "best": 1.07185,
+    "closed_at": "",
+    "context": {
+     "adx": 26.9,
+     "atr_ratio": 1.18,
+     "cost_to_stop": 0.1,
+     "d1dir": -1,
+     "dow": 2,
+     "h4dir": -1,
+     "hour": 8,
+     "late_min": 2,
+     "n_agree": 1,
+     "rsi14": 30.3,
+     "signal_close": 1.07214,
+     "signal_time": "2026-12-16 09:00:00+00:00",
+     "stretch_atr": 2.33
+    },
+    "entry": 1.07177,
+    "entry_mid": 1.07185,
+    "fills": [],
+    "hours_held": 0.0,
+    "hs": 5e-05,
+    "id": "F6",
+    "last_bar": "2026-12-16 08:45:00+00:00",
+    "mae_r": 0.0,
+    "mfe_r": 0.0,
+    "opened_at": "2026-12-16 09:01:37+00:00",
+    "pair": "EURUSD",
+    "params": {
+     "max_bars": 36,
+     "sl_atr": 1.5,
+     "tp1_frac": 0.5,
+     "tp1_r": 1.0,
+     "tp2_r": 2.5,
+     "trail_atr": 2.0
+    },
+    "q2usd": 1.0,
+    "reasons": [
+     "H4 trend down (EMA50 vs EMA200), daily trend down",
+     "first close beyond the Asian-session range low during the London open",
+     "ADX 27 (trending)",
+     "London session"
+    ],
+    "risk_usd": 5.210125297511541,
+    "score": 81.9,
+    "shadow": false,
+    "side": -1,
+    "sl": 1.0734567084325037,
+    "sl_init": 1.0734567084325037,
+    "slip": 3e-05,
+    "status": "OPEN",
+    "strat": "london_breakout",
+    "tp1": 1.0702432915674962,
+    "tp1_hit": false,
+    "tp1_units": 1000,
+    "tp2": 1.0678332289187407,
+    "units": 3000.0,
+    "units_left": 3000.0
    }
   ],
   "paused_until": "",
@@ -391,18 +453,18 @@
   "week_start": 579.06
  },
  "acted": {
-  "EURUSD": "2026-12-14 07:00:00+00:00",
+  "EURUSD": "2026-12-16 08:00:00+00:00",
   "GBPUSD": "2026-12-16 07:00:00+00:00"
  },
  "cmd_offset": 419874254,
  "day": {
   "date": "2026-12-16",
-  "signals": 1,
+  "signals": 2,
   "skipped": {
    "missed (price ran)": 1
   }
  },
- "h1_hour": "2026-12-16 08",
+ "h1_hour": "2026-12-16 09",
  "heads_up": {},
  "near": {
   "2026-12-16": [
@@ -411,7 +473,6 @@
  },
  "online_day": "2026-12-16",
  "pulses": [
-  "2026-12-11-09",
   "2026-12-11-12",
   "2026-12-11-15",
   "2026-12-14-06",
@@ -422,12 +483,13 @@
   "2026-12-15-09",
   "2026-12-15-12",
   "2026-12-15-15",
-  "2026-12-16-06"
+  "2026-12-16-06",
+  "2026-12-16-09"
  ],
  "rates": {
-  "EURUSD": 1.07358,
-  "GBPUSD": 1.27733
+  "EURUSD": 1.07185,
+  "GBPUSD": 1.27738
  },
  "summary_day": "2026-12-15",
- "uid": 5
+ "uid": 6
 }

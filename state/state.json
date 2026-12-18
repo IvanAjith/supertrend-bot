@@ -464,16 +464,86 @@
     "tp2": 1.0678332289187407,
     "units": 3000.0,
     "units_left": 0.0
+   },
+   {
+    "alerted": true,
+    "atr": 0.0016628417982188803,
+    "best": 1.27776,
+    "closed_at": "2026-12-18 13:15:57+00:00",
+    "context": {
+     "adx": 20.3,
+     "atr_ratio": 1.15,
+     "cost_to_stop": 0.072,
+     "d1dir": -1,
+     "dow": 4,
+     "h4dir": -1,
+     "hour": 8,
+     "late_min": 2,
+     "n_agree": 1,
+     "rsi14": 47.5,
+     "signal_close": 1.27813,
+     "signal_time": "2026-12-18 09:00:00+00:00",
+     "stretch_atr": 0.42
+    },
+    "entry": 1.27767,
+    "entry_mid": 1.27776,
+    "fills": [
+     {
+      "at": "2026-12-18 13:15:57+00:00",
+      "pnl": -5.56,
+      "price": 1.28045,
+      "reason": "SL",
+      "units": 2000.0
+     }
+    ],
+    "hours_held": 4.0,
+    "hs": 6e-05,
+    "id": "F8",
+    "last_bar": "2026-12-18 12:45:00+00:00",
+    "mae_r": 1.0423922078395602,
+    "mfe_r": 0.14433122877775512,
+    "opened_at": "2026-12-18 09:01:51+00:00",
+    "pair": "GBPUSD",
+    "params": {
+     "max_bars": 36,
+     "sl_atr": 1.5,
+     "tp1_frac": 0.5,
+     "tp1_r": 1.0,
+     "tp2_r": 2.5,
+     "trail_atr": 2.0
+    },
+    "q2usd": 1.0,
+    "reasons": [
+     "H4 trend down (EMA50 vs EMA200), daily trend down",
+     "first close beyond the Asian-session range low during the London open",
+     "ADX 20 (moderate)",
+     "London session"
+    ],
+    "risk_usd": 5.288525394656509,
+    "score": 80.3,
+    "shadow": false,
+    "side": -1,
+    "sl": 1.2802542626973283,
+    "sl_init": 1.2802542626973283,
+    "slip": 3e-05,
+    "status": "CLOSED",
+    "strat": "london_breakout",
+    "tp1": 1.2752657373026717,
+    "tp1_hit": false,
+    "tp1_units": 1000,
+    "tp2": 1.2715243432566792,
+    "units": 2000.0,
+    "units_left": 0.0
    }
   ],
   "day_key": "2026-12-18",
   "day_start": 594.94,
-  "equity": 594.94,
+  "equity": 589.38,
   "last_close": {
    "EURUSD": "2026-12-16 16:23:57+00:00",
-   "GBPUSD": "2026-12-16 12:45:00+00:00"
+   "GBPUSD": "2026-12-18 13:15:57+00:00"
   },
-  "loss_streak": 0,
+  "loss_streak": 1,
   "open": [
    {
     "alerted": true,
@@ -536,68 +606,6 @@
     "tp2": 1.0674021367717468,
     "units": 3000.0,
     "units_left": 3000.0
-   },
-   {
-    "alerted": true,
-    "atr": 0.0016628417982188803,
-    "best": 1.27776,
-    "closed_at": "",
-    "context": {
-     "adx": 20.3,
-     "atr_ratio": 1.15,
-     "cost_to_stop": 0.072,
-     "d1dir": -1,
-     "dow": 4,
-     "h4dir": -1,
-     "hour": 8,
-     "late_min": 2,
-     "n_agree": 1,
-     "rsi14": 47.5,
-     "signal_close": 1.27813,
-     "signal_time": "2026-12-18 09:00:00+00:00",
-     "stretch_atr": 0.42
-    },
-    "entry": 1.27767,
-    "entry_mid": 1.27776,
-    "fills": [],
-    "hours_held": 4.0,
-    "hs": 6e-05,
-    "id": "F8",
-    "last_bar": "2026-12-18 12:45:00+00:00",
-    "mae_r": 0.9782449950494567,
-    "mfe_r": 0.14433122877775512,
-    "opened_at": "2026-12-18 09:01:51+00:00",
-    "pair": "GBPUSD",
-    "params": {
-     "max_bars": 36,
-     "sl_atr": 1.5,
-     "tp1_frac": 0.5,
-     "tp1_r": 1.0,
-     "tp2_r": 2.5,
-     "trail_atr": 2.0
-    },
-    "q2usd": 1.0,
-    "reasons": [
-     "H4 trend down (EMA50 vs EMA200), daily trend down",
-     "first close beyond the Asian-session range low during the London open",
-     "ADX 20 (moderate)",
-     "London session"
-    ],
-    "risk_usd": 5.288525394656509,
-    "score": 80.3,
-    "shadow": false,
-    "side": -1,
-    "sl": 1.2802542626973283,
-    "sl_init": 1.2802542626973283,
-    "slip": 3e-05,
-    "status": "OPEN",
-    "strat": "london_breakout",
-    "tp1": 1.2752657373026717,
-    "tp1_hit": false,
-    "tp1_units": 1000,
-    "tp2": 1.2715243432566792,
-    "units": 2000.0,
-    "units_left": 2000.0
    }
   ],
   "paused_until": "",

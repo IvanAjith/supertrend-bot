@@ -621,7 +621,70 @@
    "GBPUSD": "2026-12-18 13:15:57+00:00"
   },
   "loss_streak": 0,
-  "open": [],
+  "open": [
+   {
+    "alerted": true,
+    "atr": 0.0010741476720604714,
+    "best": 1.27645,
+    "closed_at": "",
+    "context": {
+     "adx": 14.8,
+     "atr_ratio": 0.95,
+     "cost_to_stop": 0.112,
+     "d1dir": -1,
+     "dow": 0,
+     "h4dir": -1,
+     "hour": 7,
+     "late_min": 2,
+     "n_agree": 1,
+     "rsi14": 40.2,
+     "signal_close": 1.27618,
+     "signal_time": "2026-12-21 08:00:00+00:00",
+     "stretch_atr": 1.29
+    },
+    "entry": 1.2763600000000002,
+    "entry_mid": 1.27645,
+    "fills": [],
+    "hours_held": 0.0,
+    "hs": 6e-05,
+    "id": "F9",
+    "last_bar": "2026-12-21 07:45:00+00:00",
+    "mae_r": 0.0,
+    "mfe_r": 0.0,
+    "opened_at": "2026-12-21 08:01:40+00:00",
+    "pair": "GBPUSD",
+    "params": {
+     "max_bars": 36,
+     "sl_atr": 1.5,
+     "tp1_frac": 0.5,
+     "tp1_r": 1.0,
+     "tp2_r": 2.5,
+     "trail_atr": 2.0
+    },
+    "q2usd": 1.0,
+    "reasons": [
+     "H4 trend down (EMA50 vs EMA200), daily trend down",
+     "first close beyond the Asian-session range low during the London open",
+     "ADX 15 (weak)",
+     "London session"
+    ],
+    "risk_usd": 5.283664524272133,
+    "score": 75.0,
+    "shadow": false,
+    "side": -1,
+    "sl": 1.2780612215080909,
+    "sl_init": 1.2780612215080909,
+    "slip": 3e-05,
+    "status": "OPEN",
+    "strat": "london_breakout",
+    "tp1": 1.2748387784919093,
+    "tp1_hit": false,
+    "tp1_units": 1000,
+    "tp2": 1.2724219462297732,
+    "units": 3000.0,
+    "units_left": 3000.0
+   }
+  ],
   "paused_until": "",
   "peak": 599.08,
   "start_equity": 568.1818181818181,
@@ -630,15 +693,15 @@
  },
  "acted": {
   "EURUSD": "2026-12-18 08:00:00+00:00",
-  "GBPUSD": "2026-12-18 08:00:00+00:00"
+  "GBPUSD": "2026-12-21 07:00:00+00:00"
  },
  "cmd_offset": 419874256,
  "day": {
   "date": "2026-12-21",
-  "signals": 0,
+  "signals": 1,
   "skipped": {}
  },
- "h1_hour": "2026-12-21 07",
+ "h1_hour": "2026-12-21 08",
  "heads_up": {},
  "near": {
   "2026-12-16": [
@@ -664,9 +727,9 @@
   "2026-12-21-06"
  ],
  "rates": {
-  "EURUSD": 1.06863,
-  "GBPUSD": 1.27832
+  "EURUSD": 1.06747,
+  "GBPUSD": 1.27645
  },
  "summary_day": "2026-12-18",
- "uid": 8
+ "uid": 9
 }

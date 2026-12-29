@@ -681,22 +681,12 @@
     "tp2": 1.2724219462297732,
     "units": 3000.0,
     "units_left": 0.0
-   }
-  ],
-  "day_key": "2026-12-29",
-  "day_start": 593.71,
-  "equity": 597.14,
-  "last_close": {
-   "EURUSD": "2026-12-18 15:05:58+00:00",
-   "GBPUSD": "2026-12-21 09:45:00+00:00"
-  },
-  "loss_streak": 1,
-  "open": [
+   },
    {
     "alerted": true,
     "atr": 0.0017453593827992289,
     "best": 1.06214,
-    "closed_at": "",
+    "closed_at": "2026-12-29 20:45:00+00:00",
     "context": {
      "adx": 53.2,
      "atr_ratio": 0.78,
@@ -721,12 +711,19 @@
       "price": 1.064,
       "reason": "TP1",
       "units": 1000
+     },
+     {
+      "at": "2026-12-29 20:45:00+00:00",
+      "pnl": 4.63,
+      "price": 1.0628,
+      "reason": "TIME",
+      "units": 1000.0
      }
     ],
-    "hours_held": 35.75,
+    "hours_held": 36.0,
     "hs": 5e-05,
     "id": "F10",
-    "last_bar": "2026-12-29 20:30:00+00:00",
+    "last_bar": "2026-12-29 20:45:00+00:00",
     "mae_r": 0.630242694336072,
     "mfe_r": 2.0511534961117075,
     "opened_at": "2026-12-28 09:01:53+00:00",
@@ -753,18 +750,27 @@
     "sl": 1.0656307187655985,
     "sl_init": 1.0701280390741987,
     "slip": 3e-05,
-    "status": "OPEN",
+    "status": "CLOSED",
     "strat": "london_breakout",
     "tp1": 1.0648919609258012,
     "tp1_hit": true,
     "tp1_units": 1000,
     "tp2": 1.060964902314503,
     "units": 2000.0,
-    "units_left": 1000.0
+    "units_left": 0.0
    }
   ],
+  "day_key": "2026-12-29",
+  "day_start": 593.71,
+  "equity": 601.77,
+  "last_close": {
+   "EURUSD": "2026-12-29 20:45:00+00:00",
+   "GBPUSD": "2026-12-21 09:45:00+00:00"
+  },
+  "loss_streak": 0,
+  "open": [],
   "paused_until": "",
-  "peak": 599.08,
+  "peak": 601.77,
   "start_equity": 568.1818181818181,
   "week_key": "2026-W53",
   "week_start": 593.71
@@ -781,7 +787,7 @@
    "gate: dead market (volatility too low)": 1
   }
  },
- "h1_hour": "2026-12-29 20",
+ "h1_hour": "2026-12-29 21",
  "heads_up": {},
  "near": {
   "2026-12-28": [
@@ -804,9 +810,9 @@
   "2026-12-29-15"
  ],
  "rates": {
-  "EURUSD": 1.06255,
-  "GBPUSD": 1.27321
+  "EURUSD": 1.06275,
+  "GBPUSD": 1.27327
  },
- "summary_day": "2026-12-28",
+ "summary_day": "2026-12-29",
  "uid": 10
 }

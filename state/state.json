@@ -760,8 +760,8 @@
     "units_left": 0.0
    }
   ],
-  "day_key": "2026-12-29",
-  "day_start": 593.71,
+  "day_key": "2026-12-30",
+  "day_start": 601.77,
   "equity": 601.77,
   "last_close": {
    "EURUSD": "2026-12-29 20:45:00+00:00",
@@ -781,13 +781,11 @@
  },
  "cmd_offset": 419874256,
  "day": {
-  "date": "2026-12-29",
-  "signals": 1,
-  "skipped": {
-   "gate: dead market (volatility too low)": 1
-  }
+  "date": "2026-12-30",
+  "signals": 0,
+  "skipped": {}
  },
- "h1_hour": "2026-12-29 23",
+ "h1_hour": "2026-12-30 00",
  "heads_up": {},
  "near": {
   "2026-12-28": [
@@ -810,8 +808,8 @@
   "2026-12-29-15"
  ],
  "rates": {
-  "EURUSD": 1.06265,
-  "GBPUSD": 1.27319
+  "EURUSD": 1.06273,
+  "GBPUSD": 1.27312
  },
  "summary_day": "2026-12-29",
  "uid": 10

@@ -772,7 +772,7 @@
    {
     "alerted": false,
     "atr": 0.0009622760627469417,
-    "best": 1.05733,
+    "best": 1.0556,
     "closed_at": "",
     "context": {
      "adx": 37.2,
@@ -792,13 +792,21 @@
     },
     "entry": 1.05725,
     "entry_mid": 1.05733,
-    "fills": [],
-    "hours_held": 0.0,
+    "fills": [
+     {
+      "at": "2026-12-31 08:00:00+00:00",
+      "pnl": 1.31,
+      "price": 1.055937,
+      "reason": "TP1",
+      "units": 1000
+     }
+    ],
+    "hours_held": 0.25,
     "hs": 5e-05,
     "id": "S11",
-    "last_bar": "2026-12-31 07:45:00+00:00",
-    "mae_r": 0.0,
-    "mfe_r": 0.0,
+    "last_bar": "2026-12-31 08:00:00+00:00",
+    "mae_r": 0.013856037627300996,
+    "mfe_r": 1.198547254766997,
     "opened_at": "2026-12-31 08:01:29+00:00",
     "pair": "EURUSD",
     "params": {
@@ -820,17 +828,17 @@
     "score": 84.0,
     "shadow": true,
     "side": -1,
-    "sl": 1.0587734140941205,
+    "sl": 1.05733,
     "sl_init": 1.0587734140941205,
     "slip": 3e-05,
     "status": "OPEN",
     "strat": "london_breakout",
     "tp1": 1.0558865859058797,
-    "tp1_hit": false,
+    "tp1_hit": true,
     "tp1_units": 1000,
     "tp2": 1.053721464764699,
     "units": 3000.0,
-    "units_left": 3000.0
+    "units_left": 2000.0
    }
   ],
   "paused_until": "",
@@ -874,7 +882,7 @@
   "2026-12-31-06"
  ],
  "rates": {
-  "EURUSD": 1.05667,
+  "EURUSD": 1.05636,
   "GBPUSD": 1.26775
  },
  "summary_day": "2026-12-30",
